@@ -2,7 +2,7 @@
 
 | Prioridad | Pendiente | Alcance / decisión |
 |---|---|---|
-| Alta | Publicar rama, abrir PR y ejecutar CI remoto | La validación local no sustituye un nuevo run en GitHub. No se hizo force push ni merge a main. Estado de acceso en TEST-RESULTS.md. |
+| Alta | Revisar y fusionar PR #1 antes de liberar | Rama publicada y CI remoto de push/PR exitoso sin anotaciones. Merge y publicación de la rama en producción todavía no realizados. |
 | Alta | Verificar deploy automático y commit en Render | Requiere seleccionar el workspace correcto. La comprobación HTTP 200 corresponde a la versión ya publicada. |
 | Media | Auditoría WCAG con herramientas especializadas y lector de pantalla | La suite actual cubre landmarks, labels, imágenes, foco, teclado y responsive; no certifica conformidad WCAG. |
 | Media | Firefox/WebKit y dispositivos reales | Chromium es el navegador ejecutado. No afirmar cobertura de otros motores. |

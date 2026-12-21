@@ -29,8 +29,16 @@ La ejecución inicial está resumida en evidence/initial-test-summary.json; el l
 
 - El build inicial advirtió sobre un package-lock.json externo a este repositorio. Se delimitó la raíz de Turbopack; el build final ya no emite ese aviso.
 - Playwright registra el conflicto heredado entre NO_COLOR y FORCE_COLOR. Es una advertencia del entorno, no un error de consola de la página. No se ocultó.
-- QA-002: la configuración de CI ya usa runtimes node24. La eliminación de la advertencia en GitHub necesita un run nuevo de la rama publicada; no está declarada como verificada remotamente.
+- QA-002: verificado remotamente. Los runs de push y PR finalizaron correctamente con cero anotaciones de checks, incluida la advertencia anterior de Node 20.
 
 ## Entrega remota
 
-Estado de commits, push, PR, nuevo run de Actions y Render: se completará con la comprobación final de acceso. No se modificó main ni se desplegó esta rama durante las verificaciones locales.
+- Rama publicada: `chore/martwin-ci-qa-hardening`.
+- Commit funcional: `1ab4b679b86b4439d9ec2590a8938bfe71f9a929`.
+- Commit de CI y QA: `61732fe6db694dd56189167f191f70bb72e66a21`.
+- [PR #1 abierto hacia main](https://github.com/mrtinaja/martin-web/pull/1).
+- [CI de push exitoso](https://github.com/mrtinaja/martin-web/actions/runs/50862510460) y [CI del PR exitoso](https://github.com/mrtinaja/martin-web/actions/runs/50862877538), ambos sobre `61732fe`.
+- Ambos jobs `verify` completos y sin anotaciones; artefactos Playwright publicados y no expirados al consultar. Evidencia: `evidence/ci-hardening-runs.json`.
+- Render: HTTP 200 confirmado en producción existente. La consulta del despliegue y su configuración permanece pendiente de confirmación del workspace solicitado; no se afirma que esta rama esté desplegada.
+
+No se hizo merge, force push ni cambios en main. La actualización documental posterior no modifica la implementación validada. La comprobación del último commit de documentación se informa en la entrega final.

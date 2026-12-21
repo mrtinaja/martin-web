@@ -5,7 +5,7 @@ Precondiciones comunes: instalación reproducible con Node 24.24.0, build estát
 | ID | Prioridad | Precondición particular | Pasos | Resultado esperado | Resultado obtenido / estado | Evidencia |
 |---|---|---|---|---|---|---|
 | QA-001 | Alta | Historial público accesible | Consultar runs anterior/corregido y diff 31360ee | Fallo previo y corrección verificables | Confirmado históricamente; no se reejecutó el commit anterior | ci-history.json |
-| QA-002 | Alta | Revisiones oficiales disponibles | Inspeccionar los action.yml fijados en CI | Todas las acciones declaran node24 | Correcto localmente; run remoto nuevo pendiente | action-runtimes.json |
+| QA-002 | Alta | Revisiones oficiales disponibles | Inspeccionar los action.yml fijados en CI | Todas las acciones declaran node24 | Correcto local y remoto; runs push/PR exitosos, cero anotaciones | action-runtimes.json; ci-hardening-runs.json |
 | QA-003 | Alta | Sin idioma guardado | Cargar seis secciones, cambiar a EN, recargar | Secciones presentes, html.lang=en y persistencia | Correcto | site.spec.ts: all six sections |
 | QA-004 | Alta | Formulario vacío | Completar consulta y descargar brief | Resultado visible y nombre MarTwin-brief.txt | Correcto | site.spec.ts: brief preparation |
 | QA-005 | Alta | 390×844 | Abrir menú y navegar a Servicios | Menú cerrado y sin desbordamiento | Correcto | site.spec.ts: mobile menu |

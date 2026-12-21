@@ -24,8 +24,8 @@ La anotación warning del run exitoso se verificó por la API de checks; confirm
 | actions/setup-node | 7.2.0 | 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce |
 | actions/upload-artifact | 7.0.2 | cf430e030ddbb5b0abf93d22962f4752f3646cd9 |
 
-Se verificaron releases y `action.yml` de los repositorios oficiales. La configuración usa Node 24; la desaparición efectiva de la advertencia en un nuevo run remoto queda pendiente hasta publicar la rama y ejecutar CI. No se usa una variable para ocultar avisos.
-Evidencia: `evidence/action-runtimes.json`.
+Se verificaron releases y `action.yml` de los repositorios oficiales. Los runs nuevos de push y PR finalizaron correctamente y la API de checks devolvió cero anotaciones: la advertencia de Node 20 ya no aparece. No se usa una variable para ocultar avisos.
+Evidencia: `evidence/action-runtimes.json` y `evidence/ci-hardening-runs.json`.
 
 ## Correcciones y controles
 
