@@ -1,30 +1,51 @@
 # MarTwin — Technology with purpose
 
-Sitio corporativo inicial bilingüe, basado en Next.js, React, TypeScript, Tailwind CSS 4 y Motion. Exportación estática (`out/`), apta para hosting estático.
+Web institucional bilingüe v1.1 con Next.js 16.5.3, React 19.3.1, TypeScript, Tailwind CSS 4 y Motion. Exportación estática; no requiere un servidor de aplicación en producción.
 
-## Infraestructura
-- Desarrollo: `npm install` y `npm run dev`.
-- Build: `npm run build`. Directorio de publicación: `out`.
-- Render Static Site: build `npm ci --include=dev && npm run build && node scripts/check-brand.mjs`, publish directory `out`. Configuración incluida en render.yaml; Node.js 24.24.0 en .node-version.
-- Tests: `npx playwright install chromium`, `npm run test:e2e`.
+## Desarrollo y validación
 
-## Decisiones de identidad
-- Deep Graphite #081820, Deep Ocean #102F40, Petroleum hsl(176,78%,30.96%), MarTwin Teal #18C3B8 e Ice White #F0F6F8.
-- Inter, contrastes oscuros, diseño responsive y animaciones respetando reducción de movimiento.
-- Identidad v1.1: propuesta 3, Dualidad, seleccionada por Martín. El símbolo anterior de geometría angular queda sustituido por dos cintas curvas entrelazadas; SVG reconstruido manualmente a partir de la referencia (no copia píxel a píxel). Lockups y variantes en public/brand; tokens compartidos en design-system. Revisión visual final de la implementación pendiente.
-- Portfolio de iniciativas propias (Ivoiviart y LabNexus). Las visualizaciones son conceptuales y no capturas reales.
-- El contacto prepara un brief local, copiable y descargable: no envía ni almacena datos. Pendiente configurar el correo de empresa o endpoint de contacto.
-- Artefacto de migración independiente: sin configuración específica de ChatGPT Sites. GitHub externo, Render y dominio corporativo pendientes.
+Desde la raíz del repositorio, con **Node.js 24.24.0** (`.node-version`):
 
-## Publicación independiente
-1. Repositorio público inicial: mrtinaja/martin-web. No almacenar credenciales.
-2. En Render, crear un Static Site desde ese repositorio (o importar render.yaml como Blueprint, verificando que solo incluya un sitio estático).
-3. No contratar instancias, bases de datos ni dominios pagos. Verificar cuotas y límites de uso del workspace.
-4. Confirmar el primer deploy y la URL asignada; compartir solo luego de las pruebas.
+```sh
+npm ci
+npm run dev
+```
 
-## Verificación inicial
-- Build estático de Next.js y chequeo TypeScript: correctos.
-- Navegador de revisión: cambio ES/EN y formulario de preparación del brief verificados.
-- Playwright: cuatro tests implementados (incluida integración de marca); ejecución local bloqueada antes del inicio por ausencia del ejecutable de Chromium en el entorno. CI preparada para GitHub, no ejecutada.
-- WCAG 2.2 AA: objetivo de diseño; auditoría formal pendiente.
+Para verificar exactamente la exportación publicada en Render:
 
+```sh
+npm run build
+node scripts/check-brand.mjs
+npx playwright install --with-deps chromium
+npm run test:e2e
+```
+
+Playwright inicia automáticamente un servidor local de archivos sobre `out/`, en `127.0.0.1:4173`; no reutiliza otro servidor. Para explorarlo manualmente: `npm run preview`.
+`PLAYWRIGHT_BASE_URL` permite apuntar a una URL existente, sin iniciar el servidor local. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` permite usar un ejecutable explícito si es necesario.
+
+## QA y CI
+
+Validación local: instalación, build, marca y **17 pruebas E2E correctas**, con cero fallos/omisiones. Auditoría npm: **0 vulnerabilidades**. Detalles, alcance y límites en [docs/qa/TEST-RESULTS.md](docs/qa/TEST-RESULTS.md).
+
+CI mantiene permisos `contents: read`, caché npm y pruebas; fija revisiones oficiales de checkout/setup-node/upload-artifact con runtime Node 24. Genera reportes HTML/JSON y conserva evidencia incluso ante fallos, durante 7 días. Los reportes locales se generan en `playwright-report/` y `test-results/`; se excluyen de Git.
+
+- [Auditoría técnica](docs/qa/QA-AUDIT.md)
+- [Casos de prueba](docs/qa/TEST-CASES.md)
+- [Resultados y entrega remota](docs/qa/TEST-RESULTS.md)
+- [Deuda técnica](docs/qa/TECHNICAL-DEBT.md)
+
+## Identidad visual
+
+Se conserva Dualidad v1.1: dos cintas curvas entrelazadas, fuente Inter y paleta aprobada por Martín e Ivonne. Deep Graphite `#081820`, Deep Ocean `#102F40`, Petroleum `hsl(176, 78%, 30.96%)`, Teal `#18C3B8` e Ice White `#F0F6F8`.
+HSL 176/78/43 corresponde al Teal; Petroleum tiene una luminosidad distinta. No se alteraron colores, tipografía ni activos de marca.
+Las vistas de Ivoiviart y LabNexus siguen identificadas como visualizaciones conceptuales. El formulario prepara, copia y descarga un brief local; no envía ni almacena consultas en un backend.
+
+## Render Static Site
+
+Producción existente: https://martwin-web.onrender.com. Repositorio: https://github.com/mrtinaja/martin-web.
+
+- Build: `npm ci --include=dev && npm run build && node scripts/check-brand.mjs`
+- Directorio publicado: `out/`
+- Configuración: `render.yaml`; versión Node en `.node-version`. Un `NODE_VERSION` del dashboard tiene prioridad.
+
+El resultado local no equivale a un despliegue nuevo. Consultar el estado del PR, Actions y Render en TEST-RESULTS.md. No se añadieron servicios pagos ni cambios a otros proyectos. MarTwin Agent queda fuera de este repositorio y de esta intervención.
