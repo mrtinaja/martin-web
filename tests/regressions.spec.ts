@@ -138,7 +138,7 @@ test("QA-015 basic landmarks, keyboard skip link and form labels", async ({page}
   for (const label of ["Nombre", "Correo", "Área de interés", "Contanos sobre tu proyecto"]) {
     await expect(page.getByLabel(label)).toHaveCount(1);
   }
-  expect(await page.locator("img:not([alt])").count()).toBe(0);
+  await expect(page.locator("img:not([alt])")).toHaveCount(0);
 });
 
 test("QA-016 English contact and clipboard failure remain usable", async ({page}) => {

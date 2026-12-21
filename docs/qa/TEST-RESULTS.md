@@ -17,7 +17,7 @@ Entorno: Windows 10, Node 24.24.0 aislado, npm 11.12.1, Chromium 161 / Playwrigh
 | Marca | Sin diff en public/, design-system/, app/globals.css y fuentes | git diff; brand-final.log |
 | Producción existente | HTTP 200 y contenido MarTwin | evidence/production-http.json |
 
-Duración de la suite final: 40.0 segundos. Sin reintentos.
+Duración de la suite final: 47.1 segundos. Sin reintentos.
 
 ## Diagnóstico y correcciones
 
@@ -39,6 +39,11 @@ La ejecución inicial está resumida en evidence/initial-test-summary.json; el l
 - [PR #1 abierto hacia main](https://github.com/mrtinaja/martin-web/pull/1).
 - [CI de push exitoso](https://github.com/mrtinaja/martin-web/actions/runs/50862510460) y [CI del PR exitoso](https://github.com/mrtinaja/martin-web/actions/runs/50862877538), ambos sobre `61732fe`.
 - Ambos jobs `verify` completos y sin anotaciones; artefactos Playwright publicados y no expirados al consultar. Evidencia: `evidence/ci-hardening-runs.json`.
-- Render: HTTP 200 confirmado en producción existente. La consulta del despliegue y su configuración permanece pendiente de confirmación del workspace solicitado; no se afirma que esta rama esté desplegada.
+- Render verificado en el workspace confirmado: Static Site martwin-web, rama main, auto-deploy habilitado al recibir commits, build y publicación out correctos. Deploy dep-dckko859el5s73d2f7eg en estado live, commit 31360ee; HTTP 200. Previews de PR deshabilitadas. Esta rama aún no está desplegada. Evidencia: evidence/render-verification.json.
 
 No se hizo merge, force push ni cambios en main. La actualización documental posterior no modifica la implementación validada. La comprobación del último commit de documentación se informa en la entrega final.
+
+## Revisión adicional de SonarCloud
+
+El control de calidad del PR aprobó, con siete observaciones iniciales (cinco menores y dos mayores de mantenibilidad, no vulnerabilidades de npm). Se revisaron los siete hallazgos: lectura explícita de valores string de FormData, mensaje localizado extraído de condición anidada, claves de listas basadas en contenido y matcher web de Playwright con espera. También se estabilizó la clave de las opciones del formulario. No se ignoraron reglas.
+Build y marca repetidos correctamente; suite completa repetida: **17 correctas, 0 fallidas, 0 omitidas**, 47.1 segundos. El estado del análisis remoto posterior se informa en la entrega final; no se da por eliminado un hallazgo remoto hasta comprobarlo.

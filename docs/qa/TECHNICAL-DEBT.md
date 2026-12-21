@@ -3,7 +3,7 @@
 | Prioridad | Pendiente | Alcance / decisión |
 |---|---|---|
 | Alta | Revisar y fusionar PR #1 antes de liberar | Rama publicada y CI remoto de push/PR exitoso sin anotaciones. Merge y publicación de la rama en producción todavía no realizados. |
-| Alta | Verificar deploy automático y commit en Render | Requiere seleccionar el workspace correcto. La comprobación HTTP 200 corresponde a la versión ya publicada. |
+| Alta | Verificar nuevo deploy tras eventual merge | Servicio y auto-deploy comprobados; producción live en 31360ee. La rama del PR no se despliega porque main no cambió y los previews están desactivados. |
 | Media | Auditoría WCAG con herramientas especializadas y lector de pantalla | La suite actual cubre landmarks, labels, imágenes, foco, teclado y responsive; no certifica conformidad WCAG. |
 | Media | Firefox/WebKit y dispositivos reales | Chromium es el navegador ejecutado. No afirmar cobertura de otros motores. |
 | Media | Versiones mayores diferidas | @types/node 26, lucide-react 1, motion 15 y TypeScript 7 requieren una migración separada. No son vulnerabilidades detectadas por npm audit en esta revisión. |
