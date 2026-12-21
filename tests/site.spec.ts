@@ -10,6 +10,6 @@ test("brand v1.1 assets and mobile header",async({page})=>{
   await expect(logo).toBeVisible();
   await expect(page.locator(".hero-mark")).toHaveAttribute("src","/martwin-mark.svg");
   await expect(page.locator("link[rel=apple-touch-icon]")).toHaveAttribute("href","/brand/apple-touch-icon.png");
-  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--mt-teal").trim())).toBe("#18C3B8");
+  expect(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--mt-teal").trim().toLowerCase())).toBe("#18c3b8");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
