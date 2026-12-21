@@ -1,0 +1,50 @@
+[
+  {
+    "id": 50862877538,
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "61732fe6db694dd56189167f191f70bb72e66a21",
+    "html_url": "https://github.com/mrtinaja/martin-web/actions/runs/50862877538",
+    "jobs": [
+      {
+        "name": "verify",
+        "conclusion": "success"
+      }
+    ],
+    "annotations": [
+      []
+    ],
+    "artifacts": [
+      {
+        "name": "playwright-50862877538-1",
+        "size_in_bytes": 2389288,
+        "expired": false
+      }
+    ]
+  },
+  {
+    "id": 50862510460,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "61732fe6db694dd56189167f191f70bb72e66a21",
+    "html_url": "https://github.com/mrtinaja/martin-web/actions/runs/50862510460",
+    "jobs": [
+      {
+        "name": "verify",
+        "conclusion": "success"
+      }
+    ],
+    "annotations": [
+      []
+    ],
+    "artifacts": [
+      {
+        "name": "playwright-50862510460-1",
+        "size_in_bytes": 2319813,
+        "expired": false
+      }
+    ]
+  }
+]

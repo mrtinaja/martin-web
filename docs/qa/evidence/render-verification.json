@@ -1,0 +1,22 @@
+{
+  "serviceId": "srv-dckkm7gm7kps73dknj10",
+  "name": "martwin-web",
+  "type": "static_site",
+  "workspaceId": "tea-dcelcj2fngtc73dg15k0",
+  "branch": "main",
+  "repo": "https://github.com/mrtinaja/martin-web",
+  "autoDeploy": "yes",
+  "autoDeployTrigger": "commit",
+  "buildCommand": "npm ci --include=dev && npm run build && node scripts/check-brand.mjs",
+  "publishPath": "out",
+  "previews": "off",
+  "liveDeploy": {
+    "id": "dep-dckko859el5s73d2f7eg",
+    "commit": "31360eea315dd44226740f2a6b5a51823bd91d0b",
+    "status": "live",
+    "trigger": "api",
+    "finishedAt": "2026-12-21T15:56:41.192523Z"
+  },
+  "changesPerformed": false,
+  "environmentVariableValuesInspected": false
+}
