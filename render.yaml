@@ -1,0 +1,7 @@
+services:
+  - type: web
+    runtime: static
+    name: martwin-web
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build && node scripts/check-brand.mjs
+    staticPublishPath: out

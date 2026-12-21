@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import {readFileSync,existsSync} from "node:fs";
+const html=readFileSync("out/index.html","utf8");
+for(const path of ["martwin-mark.svg","brand/martwin-horizontal-compact-dark.svg","brand/martwin-horizontal-dark.svg","brand/martwin-favicon.svg","brand/favicon-32.png","brand/apple-touch-icon.png","favicon.ico"]){
+  assert(existsSync("out/"+path),path+" not exported");
+  assert(html.includes("/"+path),path+" not referenced in HTML");
+}
+assert.equal(readFileSync("out/martwin-mark.svg","utf8"),readFileSync("public/brand/martwin-mark-color.svg","utf8"));
+for(const path of ["brand/app-icon-192.png","brand/app-icon-512.png","brand/martwin-mark-mono-ice.svg","brand/martwin-horizontal-light.svg"]) assert(existsSync("out/"+path));
+const tokens=readFileSync("design-system/tokens.css","utf8");
+for(const color of ["#081820","#102F40","hsl(176, 78%, 30.96%)","#18C3B8","#F0F6F8"]) assert(tokens.includes(color),color);
+assert(html.includes("dos cintas curvas entrelazadas"));
+console.log("Brand v1.1 static checks passed: assets, references, favicon and palette.");
