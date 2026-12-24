@@ -188,7 +188,7 @@ test("QA-026 real Möbius is default visual, official mark is still available",a
 test("QA-027 WebGL blocked: mathematical Canvas 3D fallback starts and rotates",async({page})=>{
   await page.addInitScript(()=>{
     const original=HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext=function(kind:string,...args:unknown[]){
+    HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,kind:string,...args:unknown[]){
       if(kind.startsWith("webgl"))return null;
       return Reflect.apply(original,this,[kind,...args]);
     } as typeof original;
