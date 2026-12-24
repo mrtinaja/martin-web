@@ -101,3 +101,44 @@ test.describe("touch rotation",()=>{
     expect(await page.evaluate(()=>window.scrollY)).toBe(originalScroll);
   });
 });
+
+test("QA-023 autonomous infinite twist pauses and resumes without user drag",async ({page})=>{
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
+  const stage=page.locator(".hero-sculpture");
+  const pivot=stage.locator(".sculpture-pivot");
+  await expect(pivot).toHaveCSS("animation-name","mt-infinity");
+  await expect(pivot).toHaveCSS("animation-iteration-count","infinite");
+  await expect(pivot).toHaveCSS("animation-duration","18s");
+  const initial=await pivot.evaluate(el=>getComputedStyle(el).transform);
+  await expect.poll(()=>pivot.evaluate(el=>getComputedStyle(el).transform)).not.toBe(initial);
+  await page.getByRole("button",{name:"Pausar",exact:true}).click();
+  await expect(pivot).toHaveCSS("animation-play-state","paused");
+  // The paused animation's clock must remain stable, independent of transform interpolation.
+  const before=await pivot.evaluate(el=>el.getAnimations()[0]?.currentTime);
+  await page.waitForTimeout(220);
+  expect(await pivot.evaluate(el=>el.getAnimations()[0]?.currentTime)).toBe(before);
+  await page.getByRole("button",{name:"Reanudar",exact:true}).click();
+  await expect(pivot).toHaveCSS("animation-play-state","running");
+  await expect.poll(()=>pivot.evaluate(el=>el.getAnimations()[0]?.currentTime)).not.toBe(before);
+});
+
+test("QA-024 desktop sidebar expands, navigates and collapses",async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  const toggle=page.getByRole("button",{name:"Expandir barra lateral"});
+  await expect(toggle).toBeVisible();
+  const nav=page.getByRole("navigation",{name:"Principal",exact:true});
+  await expect(nav.getByRole("link")).toHaveCount(6);
+  await toggle.click();
+  await expect(page.getByRole("button",{name:"Colapsar barra lateral"})).toHaveAttribute("aria-expanded","true");
+  await expect(nav.getByText("Proyectos",{exact:true})).toHaveCSS("opacity","1");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await nav.getByRole("link",{name:"Proyectos",exact:true}).click();
+  await expect(page).toHaveURL(/#proyectos$/);
+  await expect(toggle).toHaveAttribute("aria-expanded","false");
+});

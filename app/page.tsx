@@ -1,118 +1,17 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion, MotionConfig } from "motion/react";
-import { Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass, Menu, X, Check, Copy, Download, Globe2, ChevronDown, Search, LayoutGrid, BriefcaseBusiness, FileText, PenTool, Blocks, ScanLine, RotateCcw } from "lucide-react";
+import { Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass, Menu, X, Check, Copy, Download, Globe2, ChevronDown, Search, LayoutGrid, BriefcaseBusiness, FileText, PenTool, Blocks, ScanLine } from "lucide-react";
 import { copy, sectionIds, type Locale } from "./content";
 import { contactCopy } from "./contact-copy";
+import {MarTwinReveal as Reveal} from "../design-system/components/MarTwinReveal";
+import {MarTwinSculpture} from "../design-system/components/MarTwinSculpture";
+import {MarTwinSidebar} from "../design-system/components/MarTwinSidebar";
 
 const commercialEmail = "martwin.innovation@gmail.com";
 const linkedInUrl = "https://www.linkedin.com/company/martwin/";
 const serviceIcons = [Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass];
 const stepIcons = [Compass,PenTool,Blocks,ScanLine];
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <motion.div className={className} initial={{y:22}} whileInView={{y:0}} viewport={{once:true,amount:.12}} transition={{duration:.65,ease:[.22,1,.36,1]}}>{children}</motion.div>;
-}
-function HeroSculpture({locale}:{locale:Locale}) {
-  const stageRef=useRef<HTMLDivElement>(null);
-  const drag=useRef<{id:number; x:number; y:number; pitch:number; yaw:number}|null>(null);
-  const rotated=useRef(false);
-  const angles=useRef({pitch:18,yaw:-20});
-  const es=locale==="es";
-
-  function clearHover(stage:HTMLDivElement) {
-    for(const name of ["--tilt-x","--tilt-y","--light-x","--light-y"]) stage.style.removeProperty(name);
-  }
-  function rotate(stage:HTMLDivElement,pitch:number,yaw:number) {
-    rotated.current=true;
-    angles.current={pitch,yaw};
-    stage.dataset.rotated="true";
-    stage.style.setProperty("--tilt-x",`${pitch}deg`);
-    stage.style.setProperty("--tilt-y",`${yaw}deg`);
-  }
-  function finish(stage:HTMLDivElement,id:number) {
-    if(drag.current?.id!==id)return;
-    drag.current=null;
-    delete stage.dataset.dragging;
-    if(stage.hasPointerCapture(id))stage.releasePointerCapture(id);
-  }
-  function reset() {
-    const stage=stageRef.current;
-    if(!stage)return;
-    if(drag.current)finish(stage,drag.current.id);
-    rotated.current=false;
-    angles.current={pitch:18,yaw:-20};
-    delete stage.dataset.rotated;
-    clearHover(stage);
-  }
-  return <div className="hero-mark-wrap">
-    <div ref={stageRef} className="hero-sculpture" tabIndex={0} role="group"
-      aria-label={es?"Logo tridimensional interactivo":"Interactive 3D logo"}
-      aria-describedby="sculpture-instructions"
-      onPointerDown={event=>{
-        if(drag.current || !event.isPrimary || event.button!==0)return;
-        // Only the central grab zone captures touch; the rest of the stage scrolls normally.
-        if(event.pointerType==="touch" && !(event.target instanceof Element && event.target.closest(".sculpture-grab")))return;
-        const stage=event.currentTarget;
-        const pitch=Number.parseFloat(stage.style.getPropertyValue("--tilt-x")||String(angles.current.pitch));
-        const yaw=Number.parseFloat(stage.style.getPropertyValue("--tilt-y")||String(angles.current.yaw));
-        drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,pitch,yaw};
-        stage.dataset.dragging="true";
-        rotate(stage,pitch,yaw);
-        stage.setPointerCapture(event.pointerId);
-        if(event.pointerType==="mouse")stage.focus({preventScroll:true});
-      }}
-      onPointerMove={event=>{
-        const stage=event.currentTarget;
-        const active=drag.current;
-        if(active){
-          if(active.id===event.pointerId)rotate(stage,active.pitch-(event.clientY-active.y)*1.2,active.yaw+(event.clientX-active.x)*1.2);
-          return;
-        }
-        if(rotated.current)return;
-        if(event.pointerType==="touch" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-        const rect=stage.getBoundingClientRect();
-        const x=Math.max(-1,Math.min(1,(event.clientX-rect.left)/rect.width*2-1));
-        const y=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1));
-        stage.style.setProperty("--tilt-x", `${18-y*24}deg`);
-        stage.style.setProperty("--tilt-y", `${-20+x*32}deg`);
-        stage.style.setProperty("--light-x", `${50+x*35}%`);
-        stage.style.setProperty("--light-y", `${50+y*35}%`);
-      }}
-      onPointerLeave={event=>{if(!drag.current&&!rotated.current)clearHover(event.currentTarget);}}
-      onPointerUp={event=>finish(event.currentTarget,event.pointerId)}
-      onPointerCancel={event=>finish(event.currentTarget,event.pointerId)}
-      onLostPointerCapture={event=>finish(event.currentTarget,event.pointerId)}
-      onKeyDown={event=>{
-        const {pitch,yaw}=angles.current;
-        const step=event.shiftKey?45:15;
-        switch(event.key){
-          case "ArrowLeft":rotate(event.currentTarget,pitch,yaw-step);break;
-          case "ArrowRight":rotate(event.currentTarget,pitch,yaw+step);break;
-          case "ArrowUp":rotate(event.currentTarget,pitch-step,yaw);break;
-          case "ArrowDown":rotate(event.currentTarget,pitch+step,yaw);break;
-          case "Home":reset();break;
-          default:return;
-        }
-        event.preventDefault();
-      }}>
-      <div className="sculpture-field" aria-hidden="true"/>
-      <div className="sculpture-orbit sculpture-orbit-outer" aria-hidden="true"/>
-      <div className="sculpture-orbit sculpture-orbit-inner" aria-hidden="true"/>
-      <div className="sculpture-shadow" aria-hidden="true"/>
-      <div className="sculpture-pivot">
-        <img className="sculpture-back" src="/martwin-mark.svg" alt="" aria-hidden="true" draggable={false} width="576" height="288"/>
-        {Array.from({length:18},(_,i)=><span key={i} className="sculpture-slice" aria-hidden="true" style={{transform:`translateZ(${i*2-18}px)`}}/>)}
-        <img className="hero-mark sculpture-face" src="/martwin-mark.svg" draggable={false} alt={es?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/>
-      </div>
-      <div className="sculpture-grab" aria-hidden="true"/>
-    </div>
-    <div className="hero-mark-label"><span>MarTwin</span><i/>Technology with purpose.</div>
-    <div className="sculpture-controls">
-      <span id="sculpture-instructions">{es?"Arrastrá para girar · Usá también las flechas":"Drag to rotate · Arrow keys work too"}</span>
-      <button type="button" className="sculpture-reset" onClick={reset}><RotateCcw size={14} aria-hidden="true"/>{es?"Restablecer":"Reset"}</button>
-    </div>
-  </div>;
-}
 function Brand({className=""}:{className?:string}) {
   return <a href="#inicio" className={"brand "+className} aria-label="MarTwin — Technology with purpose"><img src="/brand/martwin-horizontal-compact-dark.svg" alt="" width="571" height="119"/></a>;
 }
@@ -130,9 +29,10 @@ export default function Home(){
   const [brief,setBrief]=useState("");
   const resultRef=useRef<HTMLDivElement>(null);
   const menuButton=useRef<HTMLButtonElement>(null);
+  const railButton=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     if(!menu)return;
-    const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setMenu(false);menuButton.current?.focus();}};
+    const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setMenu(false);(window.matchMedia("(min-width:901px)").matches?railButton.current:menuButton.current)?.focus();}};
     document.addEventListener("keydown",closeOnEscape);
     return()=>document.removeEventListener("keydown",closeOnEscape);
   },[menu]);
@@ -161,11 +61,11 @@ export default function Home(){
   function download(){const blob=new Blob([brief],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob); const a=document.createElement("a");a.href=url;a.download="MarTwin-brief.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#inicio">{locale==="es"?"Ir al contenido":"Skip to content"}</a>
-    <header className="header"><div className="shell header-inner"><Brand/><nav id="primary-navigation" className={menu?"nav open":"nav"} aria-label={locale==="es"?"Principal":"Main"}>{t.nav.map((name,i)=><a key={sectionIds[i]} href={"#"+sectionIds[i]} onClick={()=>setMenu(false)} aria-current={active===sectionIds[i]?"location":undefined}>{name}</a>)}</nav><div className="header-actions"><div className="language" aria-label="Idioma / Language"><Globe2 size={16}/><button disabled={!ready} aria-pressed={locale==="es"} onClick={()=>setLocale("es")}>ES</button><span>/</span><button disabled={!ready} aria-pressed={locale==="en"} onClick={()=>setLocale("en")}>EN</button></div><a className="header-contact" href="#contacto">{t.nav[5]}</a><button ref={menuButton} aria-controls="primary-navigation" disabled={!ready} className="menu-toggle" aria-expanded={menu} aria-label={menu?t.close:t.menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></div></header>
+    <header className="header"><div className="shell header-inner"><Brand/><MarTwinSidebar open={menu} onToggle={()=>setMenu(!menu)} onNavigate={()=>setMenu(false)} toggleRef={railButton} locale={locale} active={active} items={t.nav.map((label,i)=>({label,id:sectionIds[i]}))}/><div className="header-actions"><div className="language" aria-label="Idioma / Language"><Globe2 size={16}/><button disabled={!ready} aria-pressed={locale==="es"} onClick={()=>setLocale("es")}>ES</button><span>/</span><button disabled={!ready} aria-pressed={locale==="en"} onClick={()=>setLocale("en")}>EN</button></div><a className="header-contact" href="#contacto">{t.nav[5]}</a><button ref={menuButton} aria-controls="primary-navigation" disabled={!ready} className="menu-toggle" aria-expanded={menu} aria-label={menu?t.close:t.menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></div></header>
     <main>
       <section id="inicio" className="hero"><div className="hero-scene" aria-hidden="true"><div className="hero-grid"/><div className="orbit one"/><div className="orbit two"/><div className="orbit three"/><div className="orbit four"/><div className="halo"/></div><div className="shell hero-layout">
         <motion.div initial={{y:12}} animate={{y:0}} transition={{duration:.7}} className="hero-content"><div className="eyebrow hero-eyebrow"><span/> TECHNOLOGY WITH PURPOSE</div><h1>{t.heroTitle}<br/><em>{t.heroAccent}</em></h1><p className="hero-lead">{t.heroText}</p><p className="hero-support">{t.heroPrompt}</p><div className="hero-actions"><a href="#contacto" className="button primary">{t.cta}</a><a href="#servicios" className="button secondary">{t.explore}</a></div></motion.div>
-        <HeroSculpture locale={locale}/>
+        <MarTwinSculpture locale={locale}/>
       </div><div className="shell capability-bar">{t.capabilities.map((v,i)=><span key={v}>{[<Code2 key="c"/>,<ShieldCheck key="s"/>,<Sparkles key="a"/>,<Workflow key="w"/>][i]}{v}</span>)}</div></section>
 
       <section id="servicios" className="section services"><div className="shell"><Reveal className="section-head"><div><p className="eyebrow">{t.servicesEyebrow}</p><h2>{t.servicesTitle}</h2></div><p className="section-description">{t.servicesText}</p></Reveal><div className="service-grid">{t.services.map(([title,desc],i)=>{const Icon=serviceIcons[i];return <Reveal key={title} className="service-card"><span className="service-icon"><Icon strokeWidth={1.65}/></span><h3>{title}</h3><p>{desc}</p></Reveal>})}</div></div></section>

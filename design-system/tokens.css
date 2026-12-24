@@ -1,4 +1,4 @@
-/* MarTwin Design System v1.1 - palette approved by Martín and Ivonne. */
+/* MarTwin Design System v1.2 - palette approved by Martín and Ivonne. */
 :root {
   --mt-graphite: #081820;
   --mt-ocean: #102F40;
@@ -29,7 +29,16 @@
   --mt-action-min-height: 48px;
   --mt-content-max: 1240px;
   --mt-motion-interaction: 200ms;
-  --mt-motion-reveal: 550ms;
+  --mt-motion-reveal: 650ms;
+  --mt-motion-sculpture: 220ms;
+  --mt-motion-micro: 350ms;
+  --mt-motion-infinite: 18000ms;
+  --mt-motion-ease: cubic-bezier(.22,1,.36,1);
+  --mt-depth-perspective: 900px;
+  --mt-depth-pitch: 18deg;
+  --mt-depth-yaw: -20deg;
+  --mt-depth-roll: -9deg;
+  --mt-depth-twist: 16deg;
   --mt-space-4: 0.25rem;
   --mt-space-8: 0.5rem;
   --mt-space-12: 0.75rem;
@@ -44,5 +53,5 @@
   --mt-space-96: 6rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --mt-motion-interaction: 0ms; --mt-motion-reveal: 0ms; }
+  :root { --mt-motion-interaction: 0ms; --mt-motion-reveal: 0ms; --mt-motion-sculpture: 0ms; --mt-motion-micro: 0ms; --mt-motion-infinite: 0ms; }
 }

@@ -1,0 +1,180 @@
+/* MarTwin sculpture primitives; the institutional layout is optional. */
+.hero-mark-wrap {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-mark-label {display:flex;align-items:center;gap:13px;position:relative;color:var(--mt-text-muted);font-size:12px;white-space:nowrap;letter-spacing:.04em}
+.hero-mark-label span {color:var(--mt-text);font-weight:700;font-size:19px;letter-spacing:-.7px}
+.hero-mark-label i {height:18px;width:1px;background:rgba(24,195,184,.45)}
+.sculpture-controls {font-family:var(--mt-font)}
+/* Dimensional identity — the original brand artwork remains the front face. */
+.hero {
+  background: radial-gradient(ellipse at 78% 42%, #173e48 0%, transparent 48%), var(--graphite);
+}
+.hero-grid {opacity:.14; transform:skewY(-10deg); background-size:76px 76px}
+.hero-scene .orbit {opacity:.28}
+.hero-scene .halo {opacity:.55}
+.hero-layout {grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:30px; min-height:clamp(600px,75svh,780px)}
+.hero-content {position:relative;z-index:2}
+.hero h1 {font-size:clamp(48px,5.6vw,84px);line-height:.99;letter-spacing:-.075em}
+.hero h1 em {display:inline-block; margin-top:.11em}
+.hero-mark-wrap {min-width:0; gap:10px; padding:0; perspective:950px}
+.hero-sculpture {
+  position:relative; width:100%; aspect-ratio:1.24; min-height:0;
+  display:grid; place-items:center; perspective:var(--mt-depth-perspective); isolation:isolate;
+  --tilt-x:var(--mt-depth-pitch); --tilt-y:var(--mt-depth-yaw); --light-x:50%; --light-y:50%;
+}
+.sculpture-field {
+  position:absolute; inset:1% -6%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse at var(--light-x) var(--light-y), rgba(24,195,184,.21), transparent 65%);
+}
+.sculpture-orbit {
+  position:absolute; width:91%; aspect-ratio:1; border:1px solid rgba(24,195,184,.29);
+  border-radius:50%; pointer-events:none; transform:rotateX(62deg) rotateZ(-27deg);
+}
+.sculpture-orbit-outer {border-right-color:rgba(240,246,248,.55);border-bottom-color:rgba(24,195,184,.07);box-shadow:0 0 32px rgba(24,195,184,.06)}
+.sculpture-orbit-inner {width:73%;transform:rotateX(57deg) rotateZ(22deg);border-style:dashed;border-color:rgba(240,246,248,.19)}
+.sculpture-shadow {
+  position:absolute; width:72%; height:23%; bottom:5%; border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.72),transparent 70%);
+  transform:rotate(-9deg); filter:blur(10px); pointer-events:none;
+}
+.sculpture-pivot {
+  width:88%; aspect-ratio:2; position:relative; transform-style:preserve-3d;
+  transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotateZ(var(--mt-depth-roll));
+  transition:transform var(--mt-motion-sculpture) var(--mt-motion-ease);
+  animation:mt-infinity var(--mt-motion-infinite) linear infinite;
+  pointer-events:none;
+}
+.sculpture-slice {
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#367f82 0%,#155052 28%,#0a262f 55%,#267b78 81%,#102f40 100%);
+  -webkit-mask:url("/martwin-mark.svg") center / 100% 100% no-repeat;
+  mask:url("/martwin-mark.svg") center / 100% 100% no-repeat;
+}
+.sculpture-slice:nth-child(3n) {background:linear-gradient(135deg,#459c94,#0b303a 53%,#236962)}
+.sculpture-face.hero-mark {
+  position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;
+  transform:translateZ(18px);filter:none;
+}
+.hero-mark-label {margin-top:7px}
+/* The linked ribbon rotates endlessly; a changing pitch suggests a Möbius twist. */
+@keyframes mt-infinity {
+  0% {transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotateZ(var(--mt-depth-roll))}
+  25% {transform:rotateX(calc(var(--tilt-x) - var(--mt-depth-twist))) rotateY(calc(var(--tilt-y) + 90deg)) rotateZ(var(--mt-depth-roll))}
+  50% {transform:rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) + 180deg)) rotateZ(var(--mt-depth-roll))}
+  75% {transform:rotateX(calc(var(--tilt-x) + var(--mt-depth-twist))) rotateY(calc(var(--tilt-y) + 270deg)) rotateZ(var(--mt-depth-roll))}
+  100% {transform:rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) + 360deg)) rotateZ(var(--mt-depth-roll))}
+}
+.hero-sculpture[data-playing="false"] .sculpture-pivot {animation-play-state:paused}
+
+/* Editorial rhythm: unequal sections, continuous light and tactile micro-interactions. */
+.service-grid {gap:14px}
+.service-card {position:relative; overflow:hidden; background:linear-gradient(140deg,rgba(16,47,64,.72),rgba(16,47,64,.12)); border-radius:6px; min-width:0}
+.service-card::before {
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 0 0,rgba(24,195,184,.14),transparent 67%);
+  transition:opacity var(--mt-motion-micro);
+}
+.service-card:hover::before {opacity:1}
+.service-icon {transition:transform var(--mt-motion-micro) var(--mt-motion-ease),background var(--mt-motion-micro),box-shadow var(--mt-motion-micro)}
+.service-card:hover .service-icon {transform:translateY(-4px) rotate(-9deg);background:rgba(24,195,184,.18);box-shadow:0 7px 24px rgba(24,195,184,.13)}
+.service-card h3,.service-card p {position:relative}
+@media(min-width:1181px) {
+  .service-grid {grid-template-columns:repeat(12,minmax(0,1fr))}
+  .service-card {grid-column:span 4;min-height:246px}
+  .service-card:nth-child(1),.service-card:nth-child(6) {grid-column:span 5;padding:32px 38px}
+  .service-card:nth-child(3),.service-card:nth-child(4) {grid-column:span 3}
+  .service-card:nth-child(1) h3,.service-card:nth-child(6) h3 {font-size:25px;max-width:22ch}
+}
+.work-grid {align-items:start}
+.project {border-radius:6px;transition:border-color var(--mt-motion-micro)}
+.project:hover {border-color:var(--petroleum)}
+.project-image {perspective:850px}
+.art-window,.jobs-window {transition:transform .6s var(--mt-motion-ease),box-shadow .6s}
+.art-window {transform:rotate(-5deg) rotateY(-12deg) rotateX(7deg) scale(.98)}
+.jobs-window {transform:rotate(4deg) rotateY(12deg) rotateX(7deg) scale(.98)}
+.project:hover .art-window,.project:hover .jobs-window {transform:rotate(0) rotateY(0) rotateX(0) scale(1.035);box-shadow:0 28px 40px #081820b0}
+@media(min-width:901px) {
+  .work-grid {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px}
+  .project:nth-child(2) {margin-top:64px}
+  .project:first-child .project-image {aspect-ratio:1.62}
+}
+.step-icon {transition:transform .3s,background .3s}
+.step:hover .step-icon {transform:translateY(-4px) rotate(-7deg);background:var(--ocean)}
+@media(max-width:1180px) and (min-width:901px) {
+  .hero-layout {min-height:590px}
+  .hero h1 {font-size:clamp(48px,5.6vw,68px)}
+}
+@media(max-width:900px) {
+  .hero-layout {grid-template-columns:minmax(0,1fr);min-height:0;gap:12px}
+  .hero h1 {font-size:clamp(48px,8.5vw,76px)}
+  .hero-sculpture {width:min(100%,560px);aspect-ratio:1.5}
+  .hero-mark-wrap {gap:0}
+  .sculpture-pivot {width:76%}
+}
+@media(max-width:560px) {
+  .hero h1 {font-size:clamp(39px,10.5vw,56px)}
+  .hero-sculpture {aspect-ratio:1.25}
+  .sculpture-pivot {width:82%}
+  .hero-mark-label {margin-top:0}
+  .service-card {min-height:0}
+}
+@media(prefers-reduced-motion:reduce) {
+  .sculpture-pivot {animation:none!important;transition:none!important;transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotateZ(-9deg)}
+  .service-card:hover .service-icon,.step:hover .step-icon {transform:none}
+  .project:hover .art-window {transform:rotate(-5deg) rotateY(-12deg) rotateX(7deg) scale(.98)}
+  .project:hover .jobs-window {transform:rotate(4deg) rotateY(12deg) rotateX(7deg) scale(.98)}
+}
+
+/* Pointer-captured, two-axis rotation; touch ownership stays on the artwork. */
+.hero-sculpture {cursor:grab;user-select:none;-webkit-user-select:none}
+.hero-sculpture:focus-visible {outline:2px solid var(--mt-focus);outline-offset:4px;border-radius:20px}
+.hero-sculpture[data-dragging] {cursor:grabbing}
+.hero-sculpture[data-rotated] .sculpture-pivot {animation:none}
+.hero-sculpture[data-dragging] .sculpture-pivot {transition:none}
+.sculpture-grab {position:absolute;z-index:2;inset:20% 6%;touch-action:none;cursor:inherit}
+.sculpture-back {position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;transform:translateZ(-20px);filter:brightness(.75);pointer-events:none}
+.sculpture-controls {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;color:var(--mt-text-muted);font-size:12px;text-align:center}
+.sculpture-reset {display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--mt-border);border-radius:6px;background:transparent;color:var(--mt-action);font-size:12px}
+.sculpture-reset:hover {border-color:var(--mt-action);background:rgba(24,195,184,.08)}
+@media(max-width:560px) {.sculpture-controls {gap:5px 12px;margin-top:8px}}
+
+/* MarTwin navigation: compact rail, architectural depth, and an accessible mobile drawer. */
+.mt-sidebar.nav {
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;
+  background:linear-gradient(155deg,rgba(16,47,64,.97),rgba(8,24,32,.98));
+  border:1px solid var(--mt-border);border-radius:12px;padding:7px;
+  perspective:650px;box-shadow:0 18px 48px rgba(0,0,0,.35);
+  transition:width var(--mt-motion-micro) var(--mt-motion-ease),transform var(--mt-motion-micro) var(--mt-motion-ease),opacity var(--mt-motion-micro);
+  overflow:hidden;
+}
+.mt-sidebar .mt-sidebar-link,.mt-sidebar-toggle {
+  position:relative;display:flex;align-items:center;gap:13px;min-height:48px;padding:5px 8px;
+  border:0;border-radius:7px;background:transparent;color:var(--mt-text-muted);
+  text-align:left;white-space:nowrap;transform-style:preserve-3d;
+}
+.mt-sidebar-toggle {justify-content:center;cursor:pointer;color:var(--mt-action);min-height:40px;border-bottom:1px solid var(--mt-border);border-radius:6px 6px 0 0}
+.mt-sidebar .mt-sidebar-link:hover,.mt-sidebar .mt-sidebar-link[aria-current="location"] {color:var(--mt-action);background:rgba(24,195,184,.08)}
+.mt-sidebar .mt-sidebar-link[aria-current="location"]::before {content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--mt-action);border-radius:2px}
+.mt-sidebar-icon {
+  flex:0 0 32px;height:32px;display:grid;place-items:center;border:1px solid rgba(24,195,184,.23);
+  border-radius:8px;background:linear-gradient(145deg,rgba(24,195,184,.11),rgba(16,47,64,.35));
+  box-shadow:0 3px 0 rgba(0,0,0,.24);transform:rotateY(-12deg);
+  transition:transform var(--mt-motion-micro) var(--mt-motion-ease),box-shadow var(--mt-motion-micro),border-color var(--mt-motion-micro);
+}
+.mt-sidebar.open .mt-sidebar-icon {transform:rotateY(0deg) translateZ(5px)}
+.mt-sidebar .mt-sidebar-link:hover .mt-sidebar-icon,.mt-sidebar .mt-sidebar-link:focus-visible .mt-sidebar-icon {transform:rotateY(-20deg) rotateX(12deg) translateZ(12px);box-shadow:3px 4px 0 rgba(0,0,0,.28),0 0 16px rgba(24,195,184,.15);border-color:var(--mt-action)}
+.mt-sidebar-label {opacity:0;transform:translateX(-8px) rotateY(-12deg);transition:opacity var(--mt-motion-micro),transform var(--mt-motion-micro) var(--mt-motion-ease)}
+.mt-sidebar.open .mt-sidebar-label {opacity:1;transform:translateX(0) rotateY(0)}
+@media(min-width:901px) {
+  .header .mt-sidebar.nav {position:fixed;top:96px;left:12px;right:auto;width:66px;max-height:calc(100dvh - 110px);overflow-y:auto}
+  .header .mt-sidebar.nav.open {width:222px}
+  main,footer {margin-left:78px}
+}
+@media(max-width:900px) {
+  .header .mt-sidebar.nav {position:absolute;top:calc(100% + 8px);left:12px;right:auto;width:min(270px,calc(100vw - 24px));max-height:calc(100dvh - 98px);overflow-y:auto;visibility:hidden;opacity:0;pointer-events:none;transform:translateX(-110%) rotateY(22deg);transform-origin:left center;transition:transform var(--mt-motion-micro) var(--mt-motion-ease),opacity var(--mt-motion-micro),visibility 0s linear var(--mt-motion-micro)}
+  .header .mt-sidebar.nav.open {visibility:visible;opacity:1;pointer-events:auto;transform:translateX(0) rotateY(0);transition-delay:0s}
+  .mt-sidebar-toggle {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mt-sidebar.nav,.mt-sidebar-icon,.mt-sidebar-label {transition:none!important;transition-delay:0s!important}
+  .mt-sidebar .mt-sidebar-link:hover .mt-sidebar-icon,.mt-sidebar .mt-sidebar-link:focus-visible .mt-sidebar-icon {transform:none}
+}
