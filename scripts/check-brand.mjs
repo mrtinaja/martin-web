@@ -21,5 +21,6 @@ for(const [variable,value] of Object.entries({
 }))assert(tokens.includes(variable+": "+value+";"),variable+" drifted from tokens.json");
 assert(html.includes("hero-sculpture"),"Dimensional signature missing");
 for(const path of ["moebius.html","vendor/three/three.module.js","vendor/three/three.core.js","vendor/three/LICENSE"])assert(existsSync("out/"+path),path+" not exported");
-assert(html.includes("/moebius.html"),"Real Möbius visualization missing");
+assert(!html.includes('src="/moebius.html'),"Heavy visual must not be embedded in the default hero");
+assert.equal(spec.depth.layers.$value,4,"Lightweight sculpture depth budget");
 console.log("MarTwin brand checks passed: assets, palette, motion and depth tokens.");

@@ -4,6 +4,16 @@ import {RotateCcw,Pause,Play} from "lucide-react";
 import {sculpture} from "../presets";
 export function MarTwinSculpture({locale}:{locale:"es"|"en"}) {
   const stageRef=useRef<HTMLDivElement>(null);
+  // Pause the single CSS transform loop outside the viewport or in a background tab.
+  useEffect(()=>{
+    const stage=stageRef.current;
+    if(!stage)return;
+    let inView=true;
+    const sync=()=>{stage.dataset.visible=String(inView&&!document.hidden);};
+    const observer=typeof IntersectionObserver==="undefined"?null:new IntersectionObserver(([entry])=>{inView=!!entry?.isIntersecting;sync();},{threshold:0});
+    observer?.observe(stage);document.addEventListener("visibilitychange",sync);sync();
+    return()=>{observer?.disconnect();document.removeEventListener("visibilitychange",sync);};
+  },[]);
   const instructionsId=useId();
   const [playing,setPlaying]=useState(true);
   const [reduced,setReduced]=useState(false);
@@ -19,7 +29,7 @@ export function MarTwinSculpture({locale}:{locale:"es"|"en"}) {
   const es=locale==="es";
 
   function clearHover(stage:HTMLDivElement) {
-    for(const name of ["--tilt-x","--tilt-y","--light-x","--light-y"]) stage.style.removeProperty(name);
+    for(const name of ["--tilt-x","--tilt-y"]) stage.style.removeProperty(name);
   }
   function rotate(stage:HTMLDivElement,pitch:number,yaw:number) {
     rotated.current=true;
@@ -55,7 +65,7 @@ export function MarTwinSculpture({locale}:{locale:"es"|"en"}) {
   return <div className="hero-mark-wrap">
     <div ref={stageRef} className="hero-sculpture" tabIndex={0} role="group"
       aria-label={es?"Logo tridimensional interactivo":"Interactive 3D logo"}
-      aria-describedby={instructionsId} data-playing={playing&&!reduced?"true":"false"}
+      aria-describedby={instructionsId} data-playing={playing&&!reduced?"true":"false"} data-renderer="css"
       onPointerDown={event=>{
         if(drag.current || !event.isPrimary || event.button!==0)return;
         // Only the central grab zone captures touch; the rest of the stage scrolls normally.
@@ -90,8 +100,6 @@ export function MarTwinSculpture({locale}:{locale:"es"|"en"}) {
         const y=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1));
         stage.style.setProperty("--tilt-x", `${18-y*24}deg`);
         stage.style.setProperty("--tilt-y", `${-20+x*32}deg`);
-        stage.style.setProperty("--light-x", `${50+x*35}%`);
-        stage.style.setProperty("--light-y", `${50+y*35}%`);
       }}
       onPointerLeave={event=>{if(!drag.current&&!rotated.current)clearHover(event.currentTarget);}}
       onPointerUp={event=>finish(event.currentTarget,event.pointerId)}
@@ -116,14 +124,14 @@ export function MarTwinSculpture({locale}:{locale:"es"|"en"}) {
       <div className="sculpture-shadow" aria-hidden="true"/>
       <div className="sculpture-pivot">
         <img className="sculpture-back" src="/martwin-mark.svg" alt="" aria-hidden="true" draggable={false} width="576" height="288"/>
-        {Array.from({length:sculpture.layers},(_,i)=><span key={i} className="sculpture-slice" aria-hidden="true" style={{transform:`translateZ(${i*sculpture.layerStep-sculpture.layers*sculpture.layerStep/2}px)`}}/>)}
+        {Array.from({length:sculpture.layers},(_,i)=><span key={i} className="sculpture-slice" aria-hidden="true" style={{transform:`translateZ(${(i-(sculpture.layers-1)/2)*sculpture.layerStep}px)`}}/>)}
         <img className="hero-mark sculpture-face" src="/martwin-mark.svg" draggable={false} alt={es?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/>
       </div>
       <div className="sculpture-grab" aria-hidden="true"/>
     </div>
     <div className="hero-mark-label"><span>MarTwin</span><i/>Technology with purpose.</div>
     <div className="sculpture-controls">
-      <span id={instructionsId}>{es?"Giro infinito · También podés arrastrar":"Infinite rotation · You can drag too"}</span>
+      <span id={instructionsId}>{es?"Giro automático · Arrastrá para explorar":"Automatic rotation · Drag to explore"}</span>
       {!reduced&&<button type="button" className="sculpture-reset" onClick={toggleSpin}>{playing?<Pause size={14} aria-hidden="true"/>:<Play size={14} aria-hidden="true"/>}{playing?(es?"Pausar":"Pause"):(es?"Reanudar":"Resume")}</button>}
       <button type="button" className="sculpture-reset" onClick={reset}><RotateCcw size={14} aria-hidden="true"/>{es?"Restablecer":"Reset"}</button>
     </div>

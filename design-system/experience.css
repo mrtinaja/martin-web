@@ -19,11 +19,11 @@
 .hero-sculpture {
   position:relative; width:100%; aspect-ratio:1.24; min-height:0;
   display:grid; place-items:center; perspective:var(--mt-depth-perspective); isolation:isolate;
-  --tilt-x:var(--mt-depth-pitch); --tilt-y:var(--mt-depth-yaw); --light-x:50%; --light-y:50%;
+  --tilt-x:var(--mt-depth-pitch); --tilt-y:var(--mt-depth-yaw);
 }
 .sculpture-field {
   position:absolute; inset:1% -6%; border-radius:50%; pointer-events:none;
-  background:radial-gradient(ellipse at var(--light-x) var(--light-y), rgba(24,195,184,.21), transparent 65%);
+  background:radial-gradient(ellipse at center, rgba(24,195,184,.21), transparent 65%);
 }
 .sculpture-orbit {
   position:absolute; width:91%; aspect-ratio:1; border:1px solid rgba(24,195,184,.29);
@@ -34,7 +34,7 @@
 .sculpture-shadow {
   position:absolute; width:72%; height:23%; bottom:5%; border-radius:50%;
   background:radial-gradient(ellipse,rgba(0,0,0,.72),transparent 70%);
-  transform:rotate(-9deg); filter:blur(10px); pointer-events:none;
+  transform:rotate(-9deg); pointer-events:none;
 }
 .sculpture-pivot {
   width:88%; aspect-ratio:2; position:relative; transform-style:preserve-3d;
@@ -52,10 +52,10 @@
 .sculpture-slice:nth-child(3n) {background:linear-gradient(135deg,#459c94,#0b303a 53%,#236962)}
 .sculpture-face.hero-mark {
   position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;
-  transform:translateZ(18px);filter:none;
+  transform:translateZ(var(--mt-depth-face));filter:none;
 }
 .hero-mark-label {margin-top:7px}
-/* The linked ribbon rotates endlessly; a changing pitch suggests a Möbius twist. */
+/* The official mark rotates on one CSS transform track; no GPU API or render loop. */
 @keyframes mt-infinity {
   0% {transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotateZ(var(--mt-depth-roll))}
   25% {transform:rotateX(calc(var(--tilt-x) - var(--mt-depth-twist))) rotateY(calc(var(--tilt-y) + 90deg)) rotateZ(var(--mt-depth-roll))}
@@ -63,7 +63,7 @@
   75% {transform:rotateX(calc(var(--tilt-x) + var(--mt-depth-twist))) rotateY(calc(var(--tilt-y) + 270deg)) rotateZ(var(--mt-depth-roll))}
   100% {transform:rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) + 360deg)) rotateZ(var(--mt-depth-roll))}
 }
-.hero-sculpture[data-playing="false"] .sculpture-pivot {animation-play-state:paused}
+.hero-sculpture[data-playing="false"] .sculpture-pivot,.hero-sculpture[data-visible="false"] .sculpture-pivot {animation-play-state:paused}
 
 /* Editorial rhythm: unequal sections, continuous light and tactile micro-interactions. */
 .service-grid {gap:14px}
@@ -131,7 +131,7 @@
 .hero-sculpture[data-rotated] .sculpture-pivot {animation:none}
 .hero-sculpture[data-dragging] .sculpture-pivot {transition:none}
 .sculpture-grab {position:absolute;z-index:2;inset:20% 6%;touch-action:none;cursor:inherit}
-.sculpture-back {position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;transform:translateZ(-20px);filter:brightness(.75);pointer-events:none}
+.sculpture-back {position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;transform:translateZ(calc(-1 * var(--mt-depth-face)));filter:none;pointer-events:none}
 .sculpture-controls {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;color:var(--mt-text-muted);font-size:12px;text-align:center}
 .sculpture-reset {display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--mt-border);border-radius:6px;background:transparent;color:var(--mt-action);font-size:12px}
 .sculpture-reset:hover {border-color:var(--mt-action);background:rgba(24,195,184,.08)}
@@ -179,14 +179,6 @@
   .mt-sidebar .mt-sidebar-link:hover .mt-sidebar-icon,.mt-sidebar .mt-sidebar-link:focus-visible .mt-sidebar-icon {transform:none}
 }
 
-/* Real parametric WebGL stage, with the official CSS sculpture as a separate brand mode. */
-.mt-dimensional-stage {position:relative;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
-.mt-symbol-mode {width:100%}
-.mt-symbol-mode[hidden] {display:none!important}
-.mt-mobius-frame {width:100%;height:clamp(390px,42vw,540px);display:block;border:0;background:transparent}
-.mt-stage-switch {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
-.mt-stage-switch button,.mt-stage-switch a {display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid var(--mt-control-border);border-radius:7px;color:var(--mt-text-muted);font:inherit;font-size:12px;background:transparent;transition:background var(--mt-motion-interaction),color var(--mt-motion-interaction),border-color var(--mt-motion-interaction)}
-.mt-stage-switch button[aria-pressed="true"] {background:rgba(24,195,184,.10);border-color:var(--mt-action);color:var(--mt-action)}
-.mt-stage-switch button:hover,.mt-stage-switch a:hover {border-color:var(--mt-action);color:var(--mt-action)}
-@media(max-width:900px) {.mt-mobius-frame {height:clamp(340px,64vw,510px)}}
-@media(max-width:560px) {.mt-mobius-frame {height:390px}}
+/* Lightweight brand mark is the primary hero; the WebGL demo is standalone. */
+.mt-dimensional-stage {position:relative;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center}
+.mt-dimensional-stage .hero-mark-wrap {width:100%}

@@ -39,6 +39,7 @@
   --mt-depth-yaw: -20deg;
   --mt-depth-roll: -9deg;
   --mt-depth-twist: 16deg;
+  --mt-depth-face: 8px;
   --mt-space-4: 0.25rem;
   --mt-space-8: 0.5rem;
   --mt-space-12: 0.75rem;
