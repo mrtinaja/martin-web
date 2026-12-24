@@ -38,7 +38,7 @@ CI mantiene permisos `contents: read`, caché npm y pruebas; fija revisiones ofi
 
 Se conserva Dualidad v1.1: dos cintas curvas entrelazadas, fuente Inter y paleta aprobada por Martín e Ivonne. Deep Graphite `#081820`, Deep Ocean `#102F40`, Petroleum `hsl(176, 78%, 30.96%)`, Teal `#18C3B8` e Ice White `#F0F6F8`.
 HSL 176/78/43 corresponde al Teal; Petroleum tiene una luminosidad distinta. No se alteraron colores, tipografía ni activos de marca.
-Las vistas de Ivoiviart y LabNexus siguen identificadas como visualizaciones conceptuales. El formulario prepara, copia y descarga un brief local; no envía ni almacena consultas en un backend.
+Las vistas de Ivoiviart y LabNexus siguen identificadas como visualizaciones conceptuales. El formulario prepara, copia y descarga un brief local, y ofrece abrir un correo precargado dirigido a `martwin.innovation@gmail.com`. También hay enlaces directos de correo y LinkedIn. El visitante revisa y envía el mensaje desde su aplicación de correo; no existe envío automático ni almacenamiento de consultas en un backend. Si el cliente de correo no admite el enlace, siguen disponibles copiar y descargar el brief. Las pruebas QA-017 verifican el destinatario, asunto y codificación en ambos idiomas sin enviar mensajes reales.
 
 ## Render Static Site
 
