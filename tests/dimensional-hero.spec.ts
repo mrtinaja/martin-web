@@ -38,3 +38,66 @@ test("QA-019 reduced motion keeps dimensional artwork static and responsive", as
   await expect(page.getByRole("img",{name:/Símbolo de MarTwin/})).toBeVisible();
   await info.attach("mobile-hero",{body:await page.screenshot({animations:"disabled"}),contentType:"image/png"});
 });
+
+test("QA-020 drag rotates beyond one turn, retains orientation and resets", async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto("/");
+  await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
+  const stage=page.locator(".hero-sculpture");
+  const grab=stage.locator(".sculpture-grab");
+  const b=await grab.boundingBox();
+  expect(b).not.toBeNull();
+  const x=b!.x+b!.width*.1,y=b!.y+b!.height*.5;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await expect(stage).toHaveAttribute("data-dragging","true");
+  await page.mouse.move(x+340,y-70,{steps:10});
+  await page.mouse.up();
+  await expect(stage).not.toHaveAttribute("data-dragging","true");
+  const rotation=await stage.evaluate(el=>({x:parseFloat(el.style.getPropertyValue("--tilt-x")),y:parseFloat(el.style.getPropertyValue("--tilt-y"))}));
+  expect(rotation.y).toBeGreaterThan(360);
+  expect(rotation.x).toBeGreaterThan(70);
+  await page.mouse.move(2,2);
+  expect(await stage.evaluate(el=>parseFloat(el.style.getPropertyValue("--tilt-y")))).toBe(rotation.y);
+  await page.getByRole("button",{name:"Restablecer",exact:true}).click();
+  await expect(stage).not.toHaveAttribute("data-rotated","true");
+  expect(await stage.evaluate(el=>el.style.getPropertyValue("--tilt-y"))).toBe("");
+});
+
+test("QA-021 keyboard can rotate with reduced motion", async ({page}) => {
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  const stage=page.locator(".hero-sculpture");
+  await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
+  await stage.focus();
+  const pivot=stage.locator(".sculpture-pivot");
+  const before=await pivot.evaluate(el=>getComputedStyle(el).transform);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(()=>pivot.evaluate(el=>getComputedStyle(el).transform)).not.toBe(before);
+  await page.keyboard.press("Home");
+  await expect.poll(()=>pivot.evaluate(el=>getComputedStyle(el).transform)).toBe(before);
+});
+
+test.describe("touch rotation",()=>{
+  test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}});
+  test("QA-022 touch drag rotates the sculpture without moving the page",async ({page})=>{
+    await page.goto("/");
+    await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
+    const stage=page.locator(".hero-sculpture");
+    const grab=stage.locator(".sculpture-grab");
+    await grab.scrollIntoViewIfNeeded();
+    const b=await grab.boundingBox();
+    expect(b).not.toBeNull();
+    const x=b!.x+b!.width*.25,y=b!.y+b!.height*.6;
+    const originalScroll=await page.evaluate(()=>window.scrollY);
+    const session=await page.context().newCDPSession(page);
+    try{
+      await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await session.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+100,y:y-45}]});
+      await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    }finally{await session.detach()}
+    await expect(stage).toHaveAttribute("data-rotated","true");
+    expect(await stage.evaluate(el=>parseFloat(el.style.getPropertyValue("--tilt-y")))).toBeGreaterThan(50);
+    expect(await page.evaluate(()=>window.scrollY)).toBe(originalScroll);
+  });
+});

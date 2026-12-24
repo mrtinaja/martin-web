@@ -123,8 +123,21 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding:42px 
   .service-card {min-height:0}
 }
 @media(prefers-reduced-motion:reduce) {
-  .sculpture-pivot {animation:none!important;transition:none!important;transform:rotateX(18deg) rotateY(-20deg) rotateZ(-9deg)}
+  .sculpture-pivot {animation:none!important;transition:none!important;transform:rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotateZ(-9deg)}
   .service-card:hover .service-icon,.step:hover .step-icon {transform:none}
   .project:hover .art-window {transform:rotate(-5deg) rotateY(-12deg) rotateX(7deg) scale(.98)}
   .project:hover .jobs-window {transform:rotate(4deg) rotateY(12deg) rotateX(7deg) scale(.98)}
 }
+
+/* Pointer-captured, two-axis rotation; touch ownership stays on the artwork. */
+.hero-sculpture {cursor:grab;user-select:none;-webkit-user-select:none}
+.hero-sculpture:focus-visible {outline:2px solid var(--teal);outline-offset:4px;border-radius:20px}
+.hero-sculpture[data-dragging] {cursor:grabbing}
+.hero-sculpture[data-rotated] .sculpture-pivot {animation:none}
+.hero-sculpture[data-dragging] .sculpture-pivot {transition:none}
+.sculpture-grab {position:absolute;z-index:2;inset:20% 6%;touch-action:none;cursor:inherit}
+.sculpture-back.hero-mark {position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;transform:translateZ(-20px);filter:brightness(.75);pointer-events:none}
+.sculpture-controls {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;color:var(--muted);font-size:12px;text-align:center}
+.sculpture-reset {display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--teal);font-size:12px}
+.sculpture-reset:hover {border-color:var(--teal);background:rgba(24,195,184,.08)}
+@media(max-width:560px) {.sculpture-controls {gap:5px 12px;margin-top:8px}}

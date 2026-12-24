@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { motion, MotionConfig } from "motion/react";
-import { Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass, Menu, X, Check, Copy, Download, Globe2, ChevronDown, Search, LayoutGrid, BriefcaseBusiness, FileText, PenTool, Blocks, ScanLine } from "lucide-react";
+import { Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass, Menu, X, Check, Copy, Download, Globe2, ChevronDown, Search, LayoutGrid, BriefcaseBusiness, FileText, PenTool, Blocks, ScanLine, RotateCcw } from "lucide-react";
 import { copy, sectionIds, type Locale } from "./content";
 import { contactCopy } from "./contact-copy";
 
@@ -13,17 +13,63 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
   return <motion.div className={className} initial={{y:22}} whileInView={{y:0}} viewport={{once:true,amount:.12}} transition={{duration:.65,ease:[.22,1,.36,1]}}>{children}</motion.div>;
 }
 function HeroSculpture({locale}:{locale:Locale}) {
-  function reset(stage: HTMLDivElement) {
-    stage.style.removeProperty("--tilt-x");
-    stage.style.removeProperty("--tilt-y");
-    stage.style.removeProperty("--light-x");
-    stage.style.removeProperty("--light-y");
+  const stageRef=useRef<HTMLDivElement>(null);
+  const drag=useRef<{id:number; x:number; y:number; pitch:number; yaw:number}|null>(null);
+  const rotated=useRef(false);
+  const angles=useRef({pitch:18,yaw:-20});
+  const es=locale==="es";
+
+  function clearHover(stage:HTMLDivElement) {
+    for(const name of ["--tilt-x","--tilt-y","--light-x","--light-y"]) stage.style.removeProperty(name);
+  }
+  function rotate(stage:HTMLDivElement,pitch:number,yaw:number) {
+    rotated.current=true;
+    angles.current={pitch,yaw};
+    stage.dataset.rotated="true";
+    stage.style.setProperty("--tilt-x",`${pitch}deg`);
+    stage.style.setProperty("--tilt-y",`${yaw}deg`);
+  }
+  function finish(stage:HTMLDivElement,id:number) {
+    if(drag.current?.id!==id)return;
+    drag.current=null;
+    delete stage.dataset.dragging;
+    if(stage.hasPointerCapture(id))stage.releasePointerCapture(id);
+  }
+  function reset() {
+    const stage=stageRef.current;
+    if(!stage)return;
+    if(drag.current)finish(stage,drag.current.id);
+    rotated.current=false;
+    angles.current={pitch:18,yaw:-20};
+    delete stage.dataset.rotated;
+    clearHover(stage);
   }
   return <div className="hero-mark-wrap">
-    <div className="hero-sculpture"
+    <div ref={stageRef} className="hero-sculpture" tabIndex={0} role="group"
+      aria-label={es?"Logo tridimensional interactivo":"Interactive 3D logo"}
+      aria-describedby="sculpture-instructions"
+      onPointerDown={event=>{
+        if(drag.current || !event.isPrimary || event.button!==0)return;
+        // Only the central grab zone captures touch; the rest of the stage scrolls normally.
+        if(event.pointerType==="touch" && !(event.target instanceof Element && event.target.closest(".sculpture-grab")))return;
+        const stage=event.currentTarget;
+        const pitch=Number.parseFloat(stage.style.getPropertyValue("--tilt-x")||String(angles.current.pitch));
+        const yaw=Number.parseFloat(stage.style.getPropertyValue("--tilt-y")||String(angles.current.yaw));
+        drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,pitch,yaw};
+        stage.dataset.dragging="true";
+        rotate(stage,pitch,yaw);
+        stage.setPointerCapture(event.pointerId);
+        if(event.pointerType==="mouse")stage.focus({preventScroll:true});
+      }}
       onPointerMove={event=>{
         const stage=event.currentTarget;
-        if(event.pointerType==="touch" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches){reset(stage);return;}
+        const active=drag.current;
+        if(active){
+          if(active.id===event.pointerId)rotate(stage,active.pitch-(event.clientY-active.y)*1.2,active.yaw+(event.clientX-active.x)*1.2);
+          return;
+        }
+        if(rotated.current)return;
+        if(event.pointerType==="touch" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
         const rect=stage.getBoundingClientRect();
         const x=Math.max(-1,Math.min(1,(event.clientX-rect.left)/rect.width*2-1));
         const y=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1));
@@ -32,18 +78,39 @@ function HeroSculpture({locale}:{locale:Locale}) {
         stage.style.setProperty("--light-x", `${50+x*35}%`);
         stage.style.setProperty("--light-y", `${50+y*35}%`);
       }}
-      onPointerLeave={event=>reset(event.currentTarget)}
-      onPointerCancel={event=>reset(event.currentTarget)}>
+      onPointerLeave={event=>{if(!drag.current&&!rotated.current)clearHover(event.currentTarget);}}
+      onPointerUp={event=>finish(event.currentTarget,event.pointerId)}
+      onPointerCancel={event=>finish(event.currentTarget,event.pointerId)}
+      onLostPointerCapture={event=>finish(event.currentTarget,event.pointerId)}
+      onKeyDown={event=>{
+        const {pitch,yaw}=angles.current;
+        const step=event.shiftKey?45:15;
+        switch(event.key){
+          case "ArrowLeft":rotate(event.currentTarget,pitch,yaw-step);break;
+          case "ArrowRight":rotate(event.currentTarget,pitch,yaw+step);break;
+          case "ArrowUp":rotate(event.currentTarget,pitch-step,yaw);break;
+          case "ArrowDown":rotate(event.currentTarget,pitch+step,yaw);break;
+          case "Home":reset();break;
+          default:return;
+        }
+        event.preventDefault();
+      }}>
       <div className="sculpture-field" aria-hidden="true"/>
       <div className="sculpture-orbit sculpture-orbit-outer" aria-hidden="true"/>
       <div className="sculpture-orbit sculpture-orbit-inner" aria-hidden="true"/>
       <div className="sculpture-shadow" aria-hidden="true"/>
       <div className="sculpture-pivot">
+        <img className="hero-mark sculpture-back" src="/martwin-mark.svg" alt="" aria-hidden="true" draggable={false} width="576" height="288"/>
         {Array.from({length:18},(_,i)=><span key={i} className="sculpture-slice" aria-hidden="true" style={{transform:`translateZ(${i*2-18}px)`}}/>)}
-        <img className="hero-mark sculpture-face" src="/martwin-mark.svg" alt={locale==="es"?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/>
+        <img className="hero-mark sculpture-face" src="/martwin-mark.svg" draggable={false} alt={es?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/>
       </div>
+      <div className="sculpture-grab" aria-hidden="true"/>
     </div>
     <div className="hero-mark-label"><span>MarTwin</span><i/>Technology with purpose.</div>
+    <div className="sculpture-controls">
+      <span id="sculpture-instructions">{es?"Arrastrá para girar · Usá también las flechas":"Drag to rotate · Arrow keys work too"}</span>
+      <button type="button" className="sculpture-reset" onClick={reset}><RotateCcw size={14} aria-hidden="true"/>{es?"Restablecer":"Reset"}</button>
+    </div>
   </div>;
 }
 function Brand({className=""}:{className?:string}) {
