@@ -136,7 +136,7 @@ footer{background:var(--graphite);border-top:1px solid var(--line);padding:42px 
 .hero-sculpture[data-rotated] .sculpture-pivot {animation:none}
 .hero-sculpture[data-dragging] .sculpture-pivot {transition:none}
 .sculpture-grab {position:absolute;z-index:2;inset:20% 6%;touch-action:none;cursor:inherit}
-.sculpture-back.hero-mark {position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;transform:translateZ(-20px);filter:brightness(.75);pointer-events:none}
+.sculpture-back {position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;transform:translateZ(-20px);filter:brightness(.75);pointer-events:none}
 .sculpture-controls {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;color:var(--muted);font-size:12px;text-align:center}
 .sculpture-reset {display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--teal);font-size:12px}
 .sculpture-reset:hover {border-color:var(--teal);background:rgba(24,195,184,.08)}

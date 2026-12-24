@@ -100,7 +100,7 @@ function HeroSculpture({locale}:{locale:Locale}) {
       <div className="sculpture-orbit sculpture-orbit-inner" aria-hidden="true"/>
       <div className="sculpture-shadow" aria-hidden="true"/>
       <div className="sculpture-pivot">
-        <img className="hero-mark sculpture-back" src="/martwin-mark.svg" alt="" aria-hidden="true" draggable={false} width="576" height="288"/>
+        <img className="sculpture-back" src="/martwin-mark.svg" alt="" aria-hidden="true" draggable={false} width="576" height="288"/>
         {Array.from({length:18},(_,i)=><span key={i} className="sculpture-slice" aria-hidden="true" style={{transform:`translateZ(${i*2-18}px)`}}/>)}
         <img className="hero-mark sculpture-face" src="/martwin-mark.svg" draggable={false} alt={es?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/>
       </div>
