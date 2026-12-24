@@ -10,7 +10,41 @@ const linkedInUrl = "https://www.linkedin.com/company/martwin/";
 const serviceIcons = [Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass];
 const stepIcons = [Compass,PenTool,Blocks,ScanLine];
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <motion.div className={className} initial={{y:12}} whileInView={{y:0}} viewport={{once:true,amount:.12}} transition={{duration:.55,ease:"easeOut"}}>{children}</motion.div>;
+  return <motion.div className={className} initial={{y:22}} whileInView={{y:0}} viewport={{once:true,amount:.12}} transition={{duration:.65,ease:[.22,1,.36,1]}}>{children}</motion.div>;
+}
+function HeroSculpture({locale}:{locale:Locale}) {
+  function reset(stage: HTMLDivElement) {
+    stage.style.removeProperty("--tilt-x");
+    stage.style.removeProperty("--tilt-y");
+    stage.style.removeProperty("--light-x");
+    stage.style.removeProperty("--light-y");
+  }
+  return <div className="hero-mark-wrap">
+    <div className="hero-sculpture"
+      onPointerMove={event=>{
+        const stage=event.currentTarget;
+        if(event.pointerType==="touch" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches){reset(stage);return;}
+        const rect=stage.getBoundingClientRect();
+        const x=Math.max(-1,Math.min(1,(event.clientX-rect.left)/rect.width*2-1));
+        const y=Math.max(-1,Math.min(1,(event.clientY-rect.top)/rect.height*2-1));
+        stage.style.setProperty("--tilt-x", `${18-y*24}deg`);
+        stage.style.setProperty("--tilt-y", `${-20+x*32}deg`);
+        stage.style.setProperty("--light-x", `${50+x*35}%`);
+        stage.style.setProperty("--light-y", `${50+y*35}%`);
+      }}
+      onPointerLeave={event=>reset(event.currentTarget)}
+      onPointerCancel={event=>reset(event.currentTarget)}>
+      <div className="sculpture-field" aria-hidden="true"/>
+      <div className="sculpture-orbit sculpture-orbit-outer" aria-hidden="true"/>
+      <div className="sculpture-orbit sculpture-orbit-inner" aria-hidden="true"/>
+      <div className="sculpture-shadow" aria-hidden="true"/>
+      <div className="sculpture-pivot">
+        {Array.from({length:18},(_,i)=><span key={i} className="sculpture-slice" aria-hidden="true" style={{transform:`translateZ(${i*2-18}px)`}}/>)}
+        <img className="hero-mark sculpture-face" src="/martwin-mark.svg" alt={locale==="es"?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/>
+      </div>
+    </div>
+    <div className="hero-mark-label"><span>MarTwin</span><i/>Technology with purpose.</div>
+  </div>;
 }
 function Brand({className=""}:{className?:string}) {
   return <a href="#inicio" className={"brand "+className} aria-label="MarTwin — Technology with purpose"><img src="/brand/martwin-horizontal-compact-dark.svg" alt="" width="571" height="119"/></a>;
@@ -64,7 +98,7 @@ export default function Home(){
     <main>
       <section id="inicio" className="hero"><div className="hero-scene" aria-hidden="true"><div className="hero-grid"/><div className="orbit one"/><div className="orbit two"/><div className="orbit three"/><div className="orbit four"/><div className="halo"/></div><div className="shell hero-layout">
         <motion.div initial={{y:12}} animate={{y:0}} transition={{duration:.7}} className="hero-content"><div className="eyebrow hero-eyebrow"><span/> TECHNOLOGY WITH PURPOSE</div><h1>{t.heroTitle}<br/><em>{t.heroAccent}</em></h1><p className="hero-lead">{t.heroText}</p><p className="hero-support">{t.heroPrompt}</p><div className="hero-actions"><a href="#contacto" className="button primary">{t.cta}</a><a href="#servicios" className="button secondary">{t.explore}</a></div></motion.div>
-        <motion.div className="hero-mark-wrap" initial={{scale:.97}} animate={{scale:1}} transition={{duration:1}}><div className="hero-visual-lines"><span/><span/><span/></div><img className="hero-mark" src="/martwin-mark.svg" alt={locale==="es"?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/><div className="hero-mark-label"><span>MarTwin</span><i/>Technology with purpose.</div></motion.div>
+        <HeroSculpture locale={locale}/>
       </div><div className="shell capability-bar">{t.capabilities.map((v,i)=><span key={v}>{[<Code2 key="c"/>,<ShieldCheck key="s"/>,<Sparkles key="a"/>,<Workflow key="w"/>][i]}{v}</span>)}</div></section>
 
       <section id="servicios" className="section services"><div className="shell"><Reveal className="section-head"><div><p className="eyebrow">{t.servicesEyebrow}</p><h2>{t.servicesTitle}</h2></div><p className="section-description">{t.servicesText}</p></Reveal><div className="service-grid">{t.services.map(([title,desc],i)=>{const Icon=serviceIcons[i];return <Reveal key={title} className="service-card"><span className="service-icon"><Icon strokeWidth={1.65}/></span><h3>{title}</h3><p>{desc}</p></Reveal>})}</div></div></section>
