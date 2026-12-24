@@ -1,12 +1,12 @@
-# MarTwin Design System — Dualidad en movimiento (v1.2, propuesta)
+# MarTwin Design System — Dualidad en movimiento (v1.3, propuesta)
 
 MarTwin es una firma visual, no una plantilla: tecnología con propósito, profundidad, precisión y una sensación de continuidad. Los productos propios comparten fundamentos; cada proyecto conserva su contenido y jerarquía.
 
 ## Identidad fija
 - **Paleta:** Graphite #081820, Ocean #102F40, Petroleum hsl(176, 78%, 30.96%), Teal #18C3B8 (176°/78%/43%) e Ice #F0F6F8. Aprobada por Martín e Ivonne. Usar Teal para acciones, luz y énfasis; no como fondo saturado por defecto.
 - **Tipografía:** Inter, pesos 400/500/600/700. Titulares de alto contraste y ritmo editorial; cuerpo legible, sin saturar con mayúsculas.
-- **Forma:** cinta entrelazada oficial, visualización en profundidad, luz y órbitas discretas. No deformar el activo de marca. Las luces y sombreados son variantes materiales, no nuevos colores primarios.
-- **Movimiento:** una curva de aceleración propia, apariciones cortas al entrar en pantalla, microinteracciones con intención y un giro autónomo de 18 s con torsión. Inspiración Möbius/infinito; no es una superficie matemática de una sola cara. Se puede pausar y manipular mediante mouse, touch o teclado. Sin giro automático con movimiento reducido.
+- **Forma:** cinta entrelazada oficial, visualización en profundidad, luz y órbitas discretas. No deformar el activo de marca. Escenario máximo de 176 px desktop / 152 px móvil, profundidad discreta de 3 px por cara, sin órbitas de gran escala. Las luces y sombreados son variantes materiales, no nuevos colores primarios.
+- **Movimiento:** una curva de aceleración propia, apariciones cortas al entrar en pantalla, microinteracciones con intención y un giro autónomo de 24 s con torsión. Inspiración Möbius/infinito; no es una superficie matemática de una sola cara. Se puede pausar y manipular mediante mouse, touch o teclado. Sin giro automático con movimiento reducido.
 - **Composición:** asimetría controlada, contraste, espacio generoso y jerarquías; el contenido decide el layout. Evitar tarjetas idénticas en todas las superficies, neón excesivo y efectos que dificulten el uso.
 
 ## Reutilización
@@ -20,7 +20,7 @@ MarTwin es una firma visual, no una plantilla: tecnología con propósito, profu
 ## Criterios de QA
 Contraste y foco visibles; responsive; teclado, touch y preferencias de movimiento; no bloquear navegación ni scroll. Verificar la firma en CI y revisar visualmente cada producto antes de publicar. Las modificaciones de paleta, tipografía o símbolo requieren aprobación de marca.
 
-- `components/MarTwinSidebar.tsx`: rail colapsable con iconografía Lucide, etapa 3D y drawer móvil. Integra el indicador de sección activa; conserva navegación accesible y los controles de foco del host.
+- `components/MarTwinSidebar.tsx`: dock flotante de 58 px con iconografía Lucide, etiquetas al hover/foco, microprofundidad y drawer móvil. Integra el indicador de sección activa; conserva navegación accesible y los controles de foco del host.
 - [Prompt maestro de marca y continuidad](PROMPT-MAESTRO.md): para aplicar esta identidad a otros productos o cambiar de cuenta sin perder contexto.
 
 ## Cinta de Möbius real (WebGL)

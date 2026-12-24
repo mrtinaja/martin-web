@@ -12,6 +12,8 @@ for(const color of ["#081820","#102F40","hsl(176, 78%, 30.96%)","#18C3B8","#F0F6
 assert(html.includes("dos cintas curvas entrelazadas"));
 const spec=JSON.parse(readFileSync("design-system/tokens.json","utf8"));
 for(const [variable,value] of Object.entries({
+  "--mt-mark-stage":spec.depth.markStage.$value.value+"px",
+  "--mt-mark-stage-mobile":spec.depth.markStageMobile.$value.value+"px",
   "--mt-motion-reveal":spec.motion.reveal.$value.value+"ms",
   "--mt-motion-infinite":spec.motion.infinite.$value.value+"ms",
   "--mt-depth-perspective":spec.depth.perspective.$value.value+"px",

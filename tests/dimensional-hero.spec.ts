@@ -51,11 +51,12 @@ test("QA-020 drag rotates beyond one turn, retains orientation and resets", asyn
   await page.mouse.move(x,y);
   await page.mouse.down();
   await expect(stage).toHaveAttribute("data-dragging","true");
-  await page.mouse.move(x+340,y-70,{steps:10});
+  const startingYaw=await stage.evaluate(el=>parseFloat(el.style.getPropertyValue("--tilt-y")));
+  await page.mouse.move(x-340,y-70,{steps:10});
   await page.mouse.up();
   await expect(stage).not.toHaveAttribute("data-dragging","true");
   const rotation=await stage.evaluate(el=>({x:parseFloat(el.style.getPropertyValue("--tilt-x")),y:parseFloat(el.style.getPropertyValue("--tilt-y"))}));
-  expect(rotation.y).toBeGreaterThan(360);
+  expect(startingYaw-rotation.y).toBeGreaterThan(360);
   expect(rotation.x).toBeGreaterThan(70);
   await page.mouse.move(2,2);
   expect(await stage.evaluate(el=>parseFloat(el.style.getPropertyValue("--tilt-y")))).toBe(rotation.y);
@@ -111,7 +112,7 @@ test("QA-023 autonomous infinite twist pauses and resumes without user drag",asy
   const pivot=stage.locator(".sculpture-pivot");
   await expect(pivot).toHaveCSS("animation-name","mt-infinity");
   await expect(pivot).toHaveCSS("animation-iteration-count","infinite");
-  await expect(pivot).toHaveCSS("animation-duration","18s");
+  await expect(pivot).toHaveCSS("animation-duration","24s");
   const initial=await pivot.evaluate(el=>getComputedStyle(el).transform);
   await expect.poll(()=>pivot.evaluate(el=>getComputedStyle(el).transform)).not.toBe(initial);
   await page.getByRole("button",{name:"Pausar",exact:true}).click();
@@ -132,22 +133,23 @@ test("QA-023 autonomous infinite twist pauses and resumes without user drag",asy
   await expect.poll(()=>pivot.evaluate(el=>el.getAnimations().find(animation=>"animationName" in animation && animation.animationName==="mt-infinity")?.currentTime)).not.toBe(paused.before);
 });
 
-test("QA-024 desktop sidebar expands, navigates and collapses",async ({page})=>{
+test("QA-024 desktop floating dock stays compact, reveals its labels and navigates",async ({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await page.goto("/");
-  const toggle=page.getByRole("button",{name:"Expandir barra lateral"});
-  await expect(toggle).toBeVisible();
   const nav=page.getByRole("navigation",{name:"Principal",exact:true});
   await expect(nav.getByRole("link")).toHaveCount(6);
-  await toggle.click();
-  await expect(page.getByRole("button",{name:"Colapsar barra lateral"})).toHaveAttribute("aria-expanded","true");
-  await expect(nav.getByText("Proyectos",{exact:true})).toHaveCSS("opacity","1");
-  await page.keyboard.press("Escape");
-  await expect(toggle).toBeFocused();
-  await toggle.click();
-  await nav.getByRole("link",{name:"Proyectos",exact:true}).click();
+  const dock=await nav.boundingBox(),hero=await page.locator(".hero-content").boundingBox();
+  expect(dock!.width).toBeLessThanOrEqual(60);
+  expect(dock!.x+dock!.width).toBeLessThan(hero!.x);
+  const project=nav.getByRole("link",{name:"Proyectos",exact:true});
+  const label=project.locator(".mt-sidebar-label");
+  await expect(label).toHaveCSS("opacity","0");
+  await project.focus();
+  await expect(label).toHaveCSS("opacity","1");
+  expect((await nav.boundingBox())!.width).toBe(dock!.width);
+  await project.press("Enter");
   await expect(page).toHaveURL(/#proyectos$/);
-  await expect(toggle).toHaveAttribute("aria-expanded","false");
+  await expect(project).toHaveAttribute("aria-current","location");
 });
 
 test("QA-025 genuine WebGL Möbius has reversed closed seam and one closed edge",async({page})=>{
@@ -220,4 +222,16 @@ test("QA-028 the automatic logo rotation pauses offscreen and resumes on return"
   await stage.scrollIntoViewIfNeeded();
   await expect(stage).toHaveAttribute("data-visible","true");
   await expect(pivot).toHaveCSS("animation-play-state","running");
+});
+
+test("QA-029 brand sculpture remains a subtle accent at desktop and mobile widths",async({page})=>{
+  for(const width of [1440,1024,390,320]){
+    await page.setViewportSize({width,height:900});
+    await page.goto("/");
+    const stage=page.locator(".hero-sculpture");
+    await expect(stage).toBeVisible();
+    const bounds=await stage.boundingBox();
+    expect(bounds!.width).toBeLessThanOrEqual(width>900?176:152);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
 });
