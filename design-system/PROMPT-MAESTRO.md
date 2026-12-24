@@ -14,7 +14,7 @@ Actuá como lead frontend, diseñador UI/UX, arquitecto y QA de **MarTwin — Te
 ## Firma visual no negociable (salvo aprobación)
 - Dualidad: dos cintas curvas entrelazadas; respetar SVG y proporciones oficiales en `public/brand`. Teal aprobado por Martín e Ivonne: HSL 176°, 78%, 43%; **#18C3B8**. Graphite #081820, Ocean #102F40, Petroleum HSL 176/78/30.96%, Ice #F0F6F8. Inter 400/500/600/700.
 - Estética oscura, tecnológica y editorial; profundidad realista, sombras suaves, luz turquesa, contraste y asimetría controlada. Evitar apariencia de plantilla de IA. La marca se debe reconocer por su lenguaje, no por copiar el mismo diseño.
-- **Dualidad en movimiento:** rotación autónoma continua y torsión inspirada en Möbius/infinito; pausa accesible; arrastre, touch y teclado opcionales; respetar movimiento reducido. No afirmar geometría de una sola cara cuando es una escultura del SVG.
+- **Dualidad en movimiento:** la cinta de Möbius matemática real (Three.js, `public/moebius.html`) tiene una sola superficie, un borde continuo, cierre transversal invertido y giro autónomo; pausa accesible, arrastre, touch y teclado, movimiento reducido. El SVG oficial permanece como alternativa de marca, no confundirlo con la superficie no orientable.
 - Sidebar colapsable con iconos, perspectiva 3D, estados activos, transiciones de expansión y drawer adaptable. Microinteracciones útiles en tarjetas, proyectos y CTAs, navegación clara, entrada al hacer scroll, sin ornamentación innecesaria ni bloquear el scroll.
 - Usar tokens y presets versionados; para la web institucional Next.js/React/TypeScript/Tailwind/Motion, conservar el export estático `out/`. Preferir CSS 3D y React sin dependencias pesadas; adaptar a otro stack cuando sea necesario.
 

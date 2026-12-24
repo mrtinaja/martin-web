@@ -20,4 +20,6 @@ for(const [variable,value] of Object.entries({
   "--mt-depth-twist":spec.depth.twist.$value+"deg",
 }))assert(tokens.includes(variable+": "+value+";"),variable+" drifted from tokens.json");
 assert(html.includes("hero-sculpture"),"Dimensional signature missing");
+for(const path of ["moebius.html","vendor/three/three.module.js","vendor/three/three.core.js","vendor/three/LICENSE"])assert(existsSync("out/"+path),path+" not exported");
+assert(html.includes("/moebius.html"),"Real Möbius visualization missing");
 console.log("MarTwin brand checks passed: assets, palette, motion and depth tokens.");

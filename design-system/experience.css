@@ -178,3 +178,15 @@
   .mt-sidebar.nav,.mt-sidebar-icon,.mt-sidebar-label {transition:none!important;transition-delay:0s!important}
   .mt-sidebar .mt-sidebar-link:hover .mt-sidebar-icon,.mt-sidebar .mt-sidebar-link:focus-visible .mt-sidebar-icon {transform:none}
 }
+
+/* Real parametric WebGL stage, with the official CSS sculpture as a separate brand mode. */
+.mt-dimensional-stage {position:relative;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mt-symbol-mode {width:100%}
+.mt-symbol-mode[hidden] {display:none!important}
+.mt-mobius-frame {width:100%;height:clamp(390px,42vw,540px);display:block;border:0;background:transparent}
+.mt-stage-switch {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.mt-stage-switch button,.mt-stage-switch a {display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid var(--mt-control-border);border-radius:7px;color:var(--mt-text-muted);font:inherit;font-size:12px;background:transparent;transition:background var(--mt-motion-interaction),color var(--mt-motion-interaction),border-color var(--mt-motion-interaction)}
+.mt-stage-switch button[aria-pressed="true"] {background:rgba(24,195,184,.10);border-color:var(--mt-action);color:var(--mt-action)}
+.mt-stage-switch button:hover,.mt-stage-switch a:hover {border-color:var(--mt-action);color:var(--mt-action)}
+@media(max-width:900px) {.mt-mobius-frame {height:clamp(340px,64vw,510px)}}
+@media(max-width:560px) {.mt-mobius-frame {height:390px}}

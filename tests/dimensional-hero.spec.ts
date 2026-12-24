@@ -5,6 +5,7 @@ test("QA-018 dimensional hero responds to mouse and returns to rest", async ({pa
   await page.setViewportSize({width:1440,height:900});
   await page.goto("/");
   await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
+  await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
   const stage=page.locator(".hero-sculpture");
   const pivot=stage.locator(".sculpture-pivot");
   await expect(stage.locator(".sculpture-slice")).toHaveCount(18);
@@ -23,6 +24,7 @@ test("QA-019 reduced motion keeps dimensional artwork static and responsive", as
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
+  await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
   const stage=page.locator(".hero-sculpture");
   await expect(stage).toBeVisible();
   await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
@@ -43,6 +45,7 @@ test("QA-020 drag rotates beyond one turn, retains orientation and resets", asyn
   await page.setViewportSize({width:1440,height:900});
   await page.goto("/");
   await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
+  await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
   const stage=page.locator(".hero-sculpture");
   const grab=stage.locator(".sculpture-grab");
   const b=await grab.boundingBox();
@@ -67,6 +70,7 @@ test("QA-020 drag rotates beyond one turn, retains orientation and resets", asyn
 test("QA-021 keyboard can rotate with reduced motion", async ({page}) => {
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.goto("/");
+  await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
   const stage=page.locator(".hero-sculpture");
   await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
   await stage.focus();
@@ -83,7 +87,8 @@ test.describe("touch rotation",()=>{
   test("QA-022 touch drag rotates the sculpture without moving the page",async ({page})=>{
     await page.goto("/");
     await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
-    const stage=page.locator(".hero-sculpture");
+    await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
+  const stage=page.locator(".hero-sculpture");
     const grab=stage.locator(".sculpture-grab");
     await grab.scrollIntoViewIfNeeded();
     const b=await grab.boundingBox();
@@ -107,6 +112,7 @@ test("QA-023 autonomous infinite twist pauses and resumes without user drag",asy
   await page.setViewportSize({width:1440,height:900});
   await page.goto("/");
   await expect(page.getByRole("button",{name:"ES",exact:true})).toBeEnabled();
+  await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
   const stage=page.locator(".hero-sculpture");
   const pivot=stage.locator(".sculpture-pivot");
   await expect(pivot).toHaveCSS("animation-name","mt-infinity");
@@ -148,4 +154,32 @@ test("QA-024 desktop sidebar expands, navigates and collapses",async ({page})=>{
   await nav.getByRole("link",{name:"Proyectos",exact:true}).click();
   await expect(page).toHaveURL(/#proyectos$/);
   await expect(toggle).toHaveAttribute("aria-expanded","false");
+});
+
+test("QA-025 genuine WebGL Möbius has reversed closed seam and one closed edge",async({page})=>{
+  await page.goto("/moebius.html");
+  const stage=page.locator("#stage");
+  await expect(stage).toHaveAttribute("data-ready","true",{timeout:20000});
+  expect(Number(await stage.getAttribute("data-seam-error"))).toBeLessThan(1e-10);
+  expect(Number(await stage.getAttribute("data-boundary-error"))).toBeLessThan(1e-10);
+  expect(Number(await stage.getAttribute("data-triangles"))).toBe(192*24*2);
+  await expect(stage).toHaveAttribute("data-double-side","true");
+  await expect(stage.locator("canvas")).toBeVisible();
+  await expect(stage).toHaveAttribute("data-playing","false");
+  const angle=await stage.getAttribute("data-rotation");
+  await page.getByRole("button",{name:"Reanudar giro"}).click();
+  await expect.poll(()=>stage.getAttribute("data-rotation")).not.toBe(angle);
+  await page.getByRole("button",{name:"Pausar giro"}).click();
+  await expect(stage).toHaveAttribute("data-playing","false");
+  await page.getByRole("button",{name:"Resaltar borde"}).click();
+  await expect(page.getByRole("button",{name:"Resaltar borde"})).toHaveAttribute("aria-pressed","false");
+});
+test("QA-026 real Möbius is default visual, official mark is still available",async({page})=>{
+  await page.goto("/");
+  const frame=page.frameLocator(".mt-mobius-frame");
+  await expect(frame.locator("#stage")).toHaveAttribute("data-ready","true",{timeout:20000});
+  await expect(page.getByRole("button",{name:"Cinta de Möbius",exact:true})).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
+  await expect(page.locator(".mt-mobius-frame")).toHaveCount(0);
+  await expect(page.locator(".hero-sculpture")).toBeVisible();
 });

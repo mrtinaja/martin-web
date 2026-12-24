@@ -5,7 +5,7 @@ import { Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass, Menu, X, Chec
 import { copy, sectionIds, type Locale } from "./content";
 import { contactCopy } from "./contact-copy";
 import {MarTwinReveal as Reveal} from "../design-system/components/MarTwinReveal";
-import {MarTwinSculpture} from "../design-system/components/MarTwinSculpture";
+import {MarTwinDimensionalStage} from "../design-system/components/MarTwinDimensionalStage";
 import {MarTwinSidebar} from "../design-system/components/MarTwinSidebar";
 
 const commercialEmail = "martwin.innovation@gmail.com";
@@ -65,7 +65,7 @@ export default function Home(){
     <main>
       <section id="inicio" className="hero"><div className="hero-scene" aria-hidden="true"><div className="hero-grid"/><div className="orbit one"/><div className="orbit two"/><div className="orbit three"/><div className="orbit four"/><div className="halo"/></div><div className="shell hero-layout">
         <motion.div initial={{y:12}} animate={{y:0}} transition={{duration:.7}} className="hero-content"><div className="eyebrow hero-eyebrow"><span/> TECHNOLOGY WITH PURPOSE</div><h1>{t.heroTitle}<br/><em>{t.heroAccent}</em></h1><p className="hero-lead">{t.heroText}</p><p className="hero-support">{t.heroPrompt}</p><div className="hero-actions"><a href="#contacto" className="button primary">{t.cta}</a><a href="#servicios" className="button secondary">{t.explore}</a></div></motion.div>
-        <MarTwinSculpture locale={locale}/>
+        <MarTwinDimensionalStage locale={locale}/>
       </div><div className="shell capability-bar">{t.capabilities.map((v,i)=><span key={v}>{[<Code2 key="c"/>,<ShieldCheck key="s"/>,<Sparkles key="a"/>,<Workflow key="w"/>][i]}{v}</span>)}</div></section>
 
       <section id="servicios" className="section services"><div className="shell"><Reveal className="section-head"><div><p className="eyebrow">{t.servicesEyebrow}</p><h2>{t.servicesTitle}</h2></div><p className="section-description">{t.servicesText}</p></Reveal><div className="service-grid">{t.services.map(([title,desc],i)=>{const Icon=serviceIcons[i];return <Reveal key={title} className="service-card"><span className="service-icon"><Icon strokeWidth={1.65}/></span><h3>{title}</h3><p>{desc}</p></Reveal>})}</div></div></section>
