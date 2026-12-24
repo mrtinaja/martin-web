@@ -130,11 +130,18 @@
 .hero-sculpture[data-dragging] .sculpture-pivot {transition:none}
 .sculpture-grab {position:absolute;z-index:2;inset:20% 6%;touch-action:none;cursor:inherit}
 .sculpture-back {position:absolute;inset:0;width:100%;max-width:none;height:100%;object-fit:contain;transform:translateZ(calc(-1 * var(--mt-depth-face)));filter:none;pointer-events:none}
-.sculpture-controls {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 9px;color:var(--mt-text-muted);font-size:12px;text-align:center}
+.sculpture-controls {display:flex;justify-content:center;align-items:center;gap:3px;min-height:40px;color:var(--mt-text-muted);opacity:0;pointer-events:none;transition:opacity var(--mt-motion-interaction)}
+.hero-mark-wrap:hover .sculpture-controls,.hero-mark-wrap:focus-within .sculpture-controls,.hero-mark-wrap:has(.hero-sculpture[data-playing="false"]:not([data-visible="false"])) .sculpture-controls {opacity:1;pointer-events:auto}
+.sculpture-controls .sculpture-reset:last-child {display:none}
+.hero-mark-wrap:has(.hero-sculpture[data-rotated="true"]) .sculpture-controls .sculpture-reset:last-child {display:inline-flex}
+@media(hover:none),(pointer:coarse) {.sculpture-controls {opacity:1;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce) {.sculpture-controls {transition:none}}
 .sculpture-controls>span {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.sculpture-reset {display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--mt-text-muted);font-size:12px}
+.sculpture-reset {display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;gap:0;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--mt-text-muted);font-size:0;line-height:0}
+.sculpture-reset svg {flex:none;width:16px;height:16px}
+@media(pointer:coarse) {.sculpture-reset {width:44px;height:44px}}
 .sculpture-reset:hover {border-color:var(--mt-action);background:rgba(24,195,184,.08)}
-@media(max-width:560px) {.sculpture-controls {gap:5px 12px;margin-top:8px}}
+@media(max-width:560px) {.sculpture-controls {margin-top:0}}
 
 /* MarTwin navigation: a floating icon dock with subtle depth and a mobile drawer. */
 .mt-sidebar.nav {

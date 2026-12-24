@@ -115,6 +115,10 @@ test("QA-023 autonomous infinite twist pauses and resumes without user drag",asy
   await expect(pivot).toHaveCSS("animation-duration","24s");
   const initial=await pivot.evaluate(el=>getComputedStyle(el).transform);
   await expect.poll(()=>pivot.evaluate(el=>getComputedStyle(el).transform)).not.toBe(initial);
+  await expect(stage.locator("..").locator(".sculpture-controls")).toHaveCSS("opacity","0");
+  await stage.hover();
+  await expect(stage.locator("..").locator(".sculpture-controls")).toHaveCSS("opacity","1");
+  await expect(page.getByRole("button",{name:"Pausar",exact:true})).toHaveCSS("font-size","0px");
   await page.getByRole("button",{name:"Pausar",exact:true}).click();
   await expect(pivot).toHaveCSS("animation-play-state","paused");
   // The paused animation's clock must remain stable, independent of transform interpolation.
