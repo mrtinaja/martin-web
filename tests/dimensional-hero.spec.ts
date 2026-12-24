@@ -117,12 +117,19 @@ test("QA-023 autonomous infinite twist pauses and resumes without user drag",asy
   await page.getByRole("button",{name:"Pausar",exact:true}).click();
   await expect(pivot).toHaveCSS("animation-play-state","paused");
   // The paused animation's clock must remain stable, independent of transform interpolation.
-  const before=await pivot.evaluate(el=>el.getAnimations()[0]?.currentTime);
-  await page.waitForTimeout(220);
-  expect(await pivot.evaluate(el=>el.getAnimations()[0]?.currentTime)).toBe(before);
+  const paused=await pivot.evaluate(async el=>{
+    const spin=el.getAnimations().find(animation=>"animationName" in animation && animation.animationName==="mt-infinity");
+    if(!spin)throw new Error("Infinite animation not found");
+    await spin.ready;
+    const before=spin.currentTime;
+    await new Promise(resolve=>setTimeout(resolve,250));
+    return {before,after:spin.currentTime,state:spin.playState};
+  });
+  expect(paused.state).toBe("paused");
+  expect(paused.after).toBe(paused.before);
   await page.getByRole("button",{name:"Reanudar",exact:true}).click();
   await expect(pivot).toHaveCSS("animation-play-state","running");
-  await expect.poll(()=>pivot.evaluate(el=>el.getAnimations()[0]?.currentTime)).not.toBe(before);
+  await expect.poll(()=>pivot.evaluate(el=>el.getAnimations().find(animation=>"animationName" in animation && animation.animationName==="mt-infinity")?.currentTime)).not.toBe(paused.before);
 });
 
 test("QA-024 desktop sidebar expands, navigates and collapses",async ({page})=>{
