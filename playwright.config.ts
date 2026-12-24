@@ -14,7 +14,7 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
-    launchOptions: executable ? {executablePath: executable} : {},
+    launchOptions: { ...(executable ? {executablePath: executable} : {}), ...(process.env.CI ? {args:["--enable-unsafe-swiftshader"]} : {}) },
   },
   webServer: preview ? undefined : {
     command: "npm run preview",

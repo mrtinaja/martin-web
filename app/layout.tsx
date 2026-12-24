@@ -4,6 +4,7 @@ import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "./globals.css";
+import "../design-system/experience.css";
 export const metadata: Metadata = {
   title: "MarTwin | Technology with purpose",
   description: "Diseñamos soluciones digitales inteligentes, confiables y preparadas para evolucionar. Ingeniería de software, QA, automatización e IA.",

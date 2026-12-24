@@ -1,17 +1,17 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion, MotionConfig } from "motion/react";
 import { Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass, Menu, X, Check, Copy, Download, Globe2, ChevronDown, Search, LayoutGrid, BriefcaseBusiness, FileText, PenTool, Blocks, ScanLine } from "lucide-react";
 import { copy, sectionIds, type Locale } from "./content";
 import { contactCopy } from "./contact-copy";
+import {MarTwinReveal as Reveal} from "../design-system/components/MarTwinReveal";
+import {MarTwinDimensionalStage} from "../design-system/components/MarTwinDimensionalStage";
+import {MarTwinSidebar} from "../design-system/components/MarTwinSidebar";
 
 const commercialEmail = "martwin.innovation@gmail.com";
 const linkedInUrl = "https://www.linkedin.com/company/martwin/";
 const serviceIcons = [Code2, ShieldCheck, Sparkles, Workflow, Layers3, Compass];
 const stepIcons = [Compass,PenTool,Blocks,ScanLine];
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <motion.div className={className} initial={{y:12}} whileInView={{y:0}} viewport={{once:true,amount:.12}} transition={{duration:.55,ease:"easeOut"}}>{children}</motion.div>;
-}
 function Brand({className=""}:{className?:string}) {
   return <a href="#inicio" className={"brand "+className} aria-label="MarTwin — Technology with purpose"><img src="/brand/martwin-horizontal-compact-dark.svg" alt="" width="571" height="119"/></a>;
 }
@@ -29,9 +29,10 @@ export default function Home(){
   const [brief,setBrief]=useState("");
   const resultRef=useRef<HTMLDivElement>(null);
   const menuButton=useRef<HTMLButtonElement>(null);
+  const railButton=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     if(!menu)return;
-    const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setMenu(false);menuButton.current?.focus();}};
+    const closeOnEscape=(event:KeyboardEvent)=>{if(event.key==="Escape"){setMenu(false);(window.matchMedia("(min-width:901px)").matches?railButton.current:menuButton.current)?.focus();}};
     document.addEventListener("keydown",closeOnEscape);
     return()=>document.removeEventListener("keydown",closeOnEscape);
   },[menu]);
@@ -60,11 +61,11 @@ export default function Home(){
   function download(){const blob=new Blob([brief],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob); const a=document.createElement("a");a.href=url;a.download="MarTwin-brief.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#inicio">{locale==="es"?"Ir al contenido":"Skip to content"}</a>
-    <header className="header"><div className="shell header-inner"><Brand/><nav id="primary-navigation" className={menu?"nav open":"nav"} aria-label={locale==="es"?"Principal":"Main"}>{t.nav.map((name,i)=><a key={sectionIds[i]} href={"#"+sectionIds[i]} onClick={()=>setMenu(false)} aria-current={active===sectionIds[i]?"location":undefined}>{name}</a>)}</nav><div className="header-actions"><div className="language" aria-label="Idioma / Language"><Globe2 size={16}/><button disabled={!ready} aria-pressed={locale==="es"} onClick={()=>setLocale("es")}>ES</button><span>/</span><button disabled={!ready} aria-pressed={locale==="en"} onClick={()=>setLocale("en")}>EN</button></div><a className="header-contact" href="#contacto">{t.nav[5]}</a><button ref={menuButton} aria-controls="primary-navigation" disabled={!ready} className="menu-toggle" aria-expanded={menu} aria-label={menu?t.close:t.menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></div></header>
+    <header className="header"><div className="shell header-inner"><Brand/><MarTwinSidebar open={menu} onToggle={()=>setMenu(!menu)} onNavigate={()=>setMenu(false)} toggleRef={railButton} locale={locale} active={active} items={t.nav.map((label,i)=>({label,id:sectionIds[i]}))}/><div className="header-actions"><div className="language" aria-label="Idioma / Language"><Globe2 size={16}/><button disabled={!ready} aria-pressed={locale==="es"} onClick={()=>setLocale("es")}>ES</button><span>/</span><button disabled={!ready} aria-pressed={locale==="en"} onClick={()=>setLocale("en")}>EN</button></div><a className="header-contact" href="#contacto">{t.nav[5]}</a><button ref={menuButton} aria-controls="primary-navigation" disabled={!ready} className="menu-toggle" aria-expanded={menu} aria-label={menu?t.close:t.menu} onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></div></header>
     <main>
       <section id="inicio" className="hero"><div className="hero-scene" aria-hidden="true"><div className="hero-grid"/><div className="orbit one"/><div className="orbit two"/><div className="orbit three"/><div className="orbit four"/><div className="halo"/></div><div className="shell hero-layout">
         <motion.div initial={{y:12}} animate={{y:0}} transition={{duration:.7}} className="hero-content"><div className="eyebrow hero-eyebrow"><span/> TECHNOLOGY WITH PURPOSE</div><h1>{t.heroTitle}<br/><em>{t.heroAccent}</em></h1><p className="hero-lead">{t.heroText}</p><p className="hero-support">{t.heroPrompt}</p><div className="hero-actions"><a href="#contacto" className="button primary">{t.cta}</a><a href="#servicios" className="button secondary">{t.explore}</a></div></motion.div>
-        <motion.div className="hero-mark-wrap" initial={{scale:.97}} animate={{scale:1}} transition={{duration:1}}><div className="hero-visual-lines"><span/><span/><span/></div><img className="hero-mark" src="/martwin-mark.svg" alt={locale==="es"?"Símbolo de MarTwin, dos cintas curvas entrelazadas":"MarTwin symbol, two interwoven curved ribbons"} width="576" height="288"/><div className="hero-mark-label"><span>MarTwin</span><i/>Technology with purpose.</div></motion.div>
+        <MarTwinDimensionalStage locale={locale}/>
       </div><div className="shell capability-bar">{t.capabilities.map((v,i)=><span key={v}>{[<Code2 key="c"/>,<ShieldCheck key="s"/>,<Sparkles key="a"/>,<Workflow key="w"/>][i]}{v}</span>)}</div></section>
 
       <section id="servicios" className="section services"><div className="shell"><Reveal className="section-head"><div><p className="eyebrow">{t.servicesEyebrow}</p><h2>{t.servicesTitle}</h2></div><p className="section-description">{t.servicesText}</p></Reveal><div className="service-grid">{t.services.map(([title,desc],i)=>{const Icon=serviceIcons[i];return <Reveal key={title} className="service-card"><span className="service-icon"><Icon strokeWidth={1.65}/></span><h3>{title}</h3><p>{desc}</p></Reveal>})}</div></div></section>
