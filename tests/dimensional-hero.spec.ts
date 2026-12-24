@@ -162,6 +162,7 @@ test("QA-025 genuine WebGL Möbius has reversed closed seam and one closed edge"
   await expect(stage).toHaveAttribute("data-ready","true",{timeout:20000});
   expect(Number(await stage.getAttribute("data-seam-error"))).toBeLessThan(1e-10);
   expect(Number(await stage.getAttribute("data-boundary-error"))).toBeLessThan(1e-10);
+  await expect(stage).toHaveAttribute("data-renderer","webgl");
   expect(Number(await stage.getAttribute("data-triangles"))).toBe(192*24*2);
   await expect(stage).toHaveAttribute("data-double-side","true");
   await expect(stage.locator("canvas")).toBeVisible();
@@ -182,4 +183,32 @@ test("QA-026 real Möbius is default visual, official mark is still available",a
   await page.getByRole("button",{name:"Símbolo MarTwin",exact:true}).click();
   await expect(page.locator(".mt-mobius-frame")).toHaveCount(0);
   await expect(page.locator(".hero-sculpture")).toBeVisible();
+});
+
+test("QA-027 WebGL blocked: mathematical Canvas 3D fallback starts and rotates",async({page})=>{
+  await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind:string,...args:unknown[]){
+      if(kind.startsWith("webgl"))return null;
+      return Reflect.apply(original,this,[kind,...args]);
+    } as typeof original;
+  });
+  await page.goto("/moebius.html");
+  const stage=page.locator("#stage");
+  await expect(stage).toHaveAttribute("data-ready","true");
+  await expect(stage).toHaveAttribute("data-renderer","canvas");
+  expect(Number(await stage.getAttribute("data-seam-error"))).toBeLessThan(1e-10);
+  expect(Number(await stage.getAttribute("data-boundary-error"))).toBeLessThan(1e-10);
+  const painted=await stage.locator("canvas").evaluate(el=>{
+    const c=el as HTMLCanvasElement,ctx=c.getContext("2d")!;
+    const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+    let count=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>0)count++;
+    return count;
+  });
+  expect(painted).toBeGreaterThan(1000);
+  const angle=await stage.getAttribute("data-rotation");
+  await page.getByRole("button",{name:"Reanudar giro"}).click();
+  await expect.poll(()=>stage.getAttribute("data-rotation")).not.toBe(angle);
+  await page.getByRole("button",{name:"Pausar giro"}).click();
+  await expect(stage).toHaveAttribute("data-playing","false");
 });
